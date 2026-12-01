@@ -6,5 +6,6 @@ import './motion/tokens.css';
 import './styles.css';
 import './motion/experience.css';
 import './welcome.css';
+import './table.css';
 import App from './app';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

@@ -1,0 +1,5 @@
+.table-context {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--accent);color:var(--on-accent);font-size:13px;line-height:18px;}
+.table-context strong {font-weight:500;overflow-wrap:anywhere;}
+.table-entry {justify-content:center;align-items:center;padding:24px;text-align:center;gap:12px;}
+.table-entry>a {color:var(--accent);text-decoration:underline;min-height:44px;display:grid;place-items:center;}
+@media(prefers-reduced-motion:no-preference){.table-context{animation:coffee-reveal 380ms var(--ease) both;}}

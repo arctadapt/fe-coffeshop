@@ -12,9 +12,9 @@ export function write(key: string, value: unknown) { try {
     localStorage.setItem(storageKey(key), JSON.stringify(value));
 }
 catch { /* Storage may be unavailable in private browsing. */ } }
-export function loadCart(): CartLine[] {
+export function loadCart(key = 'cart'): CartLine[] {
     try {
-        const raw = read<unknown>('cart', []);
+        const raw = read<unknown>(key, []);
         if (!Array.isArray(raw))
             return [];
         let result: CartLine[] = [];

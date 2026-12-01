@@ -41,7 +41,12 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
 }
 function list<T>(value: unknown, parse: (row: unknown) => T) { if (!Array.isArray(value))
     throw new Error('Daftar menu tidak valid'); return value.map(parse); }
+export type VerifiedTable = { label: string; orderingEnabled: boolean };
 export const api = {
+    async table(token: string, signal?: AbortSignal): Promise<VerifiedTable> {
+        const row = record(await request('/tables/' + encodeURIComponent(token), signal));
+        return { label: str(row.label), orderingEnabled: row.ordering_enabled === true };
+    },
     async categories(signal?: AbortSignal) { return list(await request('/categories', signal), category); },
     async products(page = 1, signal?: AbortSignal) { return list(await request(`/products?page=${page}&limit=50`, signal), product); },
     async detail(id: string, signal?: AbortSignal) { return product(await request(`/products/${encodeURIComponent(id)}`, signal)); },
