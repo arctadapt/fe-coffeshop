@@ -7,6 +7,6 @@
   --font: 'Instrument Sans', Arial, sans-serif;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
   --card-radius: 16px; --image-radius: 12px; --pill: 999px;
-  --ease: cubic-bezier(.22,1,.36,1); --feedback: 120ms; --switch: 150ms; --fade: 200ms; --enter: 400ms;
+  --ease: cubic-bezier(.22,1,.36,1); --feedback: 180ms; --switch: 240ms; --fade: 280ms; --enter: 520ms;
   --tab-height: 76px; --safe-bottom: env(safe-area-inset-bottom,0px);
 }

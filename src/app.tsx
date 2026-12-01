@@ -24,7 +24,7 @@ function Workspace(){
   useEffect(()=>{write('cart',cart);},[cart]);useEffect(()=>{write('favorites',favorites);},[favorites]);
   const products=Array.from(new Map([...(catalog.data?.products||[]),...extra].map(p=>[p.id,p])).values());
   async function more(){if(moreBusy||!hasMore)return;setMoreBusy(true);setMoreError('');try{const next=await api.products(page+1);setExtra(old=>[...old,...next]);setPage(n=>n+1);setHasMore(next.length===50);}catch(e){setMoreError(e instanceof Error?e.message:'Gagal memuat produk');}finally{setMoreBusy(false);}}
-  function go(next:string,product?:Product){if(path===next)return;transition(()=>navigate(next,{state:product?{product}:undefined}));window.scrollTo(0,0);}
+  function go(next:string,product?:Product){if(path===next)return;transition(()=>{navigate(next,{state:product?{product}:undefined});window.scrollTo(0,0);});}
   function open(p:Product){go(`/product/${encodeURIComponent(p.id)}`,p);}
   function add(p:Product,options:Addon[]=[]){dispatch({type:'add',product:p,options});}
   function toggle(p:Product){setFavorites(old=>old.includes(p.id)?old.filter(id=>id!==p.id):[...old,p.id]);}

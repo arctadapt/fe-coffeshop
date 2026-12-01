@@ -1,0 +1,57 @@
+/* Purposeful motion, one easing, no animation dependencies. */
+@keyframes coffee-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes coffee-hero {
+  from { opacity: 0; transform: translateY(28px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes coffee-tab-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes coffee-selection {
+  0% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen { animation: fade-in var(--fade) var(--ease) both; }
+  .enter-item { animation: coffee-reveal var(--enter) var(--ease) both; }
+  .enter-item:nth-child(n+7) { animation: coffee-reveal var(--enter) var(--ease) both; animation-delay: 240ms; }
+  .onboarding-copy .wordmark { animation: coffee-reveal 520ms var(--ease) 40ms both; }
+  .onboarding-copy h1 { animation: coffee-reveal 620ms var(--ease) 120ms both; }
+  .onboarding-copy .muted { animation: coffee-reveal 520ms var(--ease) 220ms both; }
+  .onboarding-visual { animation: coffee-hero 760ms var(--ease) 160ms both; }
+  .onboarding-footer { animation: coffee-reveal 560ms var(--ease) 360ms both; }
+  .menu-screen .category-list { animation: coffee-reveal 460ms var(--ease) 90ms both; }
+  .product-grid .product-card { animation: coffee-reveal 540ms var(--ease) both; }
+  .product-grid .product-card:nth-child(2n) { animation-delay: 60ms; }
+  .product-grid .product-card:nth-child(n+3) { animation-delay: 110ms; }
+  .product-grid .product-card:nth-child(n+5) { animation-delay: 180ms; }
+  .product-grid .product-card:nth-child(n+7) { animation-delay: 240ms; }
+  .detail-header, .cart-header { animation: coffee-reveal 420ms var(--ease) both; }
+  .detail-image { animation: coffee-hero 580ms var(--ease) both; }
+  .detail-description { animation: coffee-reveal 500ms var(--ease) 80ms both; }
+  .options { animation: none; }
+  .option-group { animation: coffee-reveal 480ms var(--ease) 140ms both; }
+  .option-group:nth-child(2) { animation-delay: 200ms; }
+  .option-group:nth-child(n+3) { animation-delay: 260ms; }
+  .detail-footer, .cart-footer { animation: coffee-tab-in 460ms var(--ease) 160ms both; }
+  .cart-summary { animation: coffee-reveal 500ms var(--ease) 140ms both; }
+  .tab-bar { animation: coffee-tab-in 420ms var(--ease) both; }
+  .tab-bar button { transition: background-color var(--switch) var(--ease), color var(--switch) var(--ease); }
+  .tab-bar button.active .tab-icon { animation: coffee-selection 260ms var(--ease); }
+  .chip.selected, .option input:checked + span { animation: coffee-selection 240ms var(--ease); }
+  .stepper button { transition: transform var(--feedback) var(--ease); }
+  .stepper button:active:not(:disabled) { transform: scale(.86); }
+  .cart-badge { animation-duration: 360ms; }
+  ::view-transition-group(*) { animation-duration: 520ms; }
+  ::view-transition-old(root) { animation-duration: 160ms; }
+  ::view-transition-new(root) { animation-duration: 280ms; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .product-card .product-image { transition: transform 400ms var(--ease), opacity var(--fade) var(--ease); }
+  .product-card .product-open:hover .product-image { transform: scale(1.025); }
+  .primary:hover:not(:disabled) { opacity: .9; }
+}
