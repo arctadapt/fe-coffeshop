@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light;
+  --background: #fcfbf6; --surface: #f9f6f1; --raised: #f4efe9;
+  --accent: #3b2d24; --on-accent: #fdfbf7;
+  --text: #1f1b16; --secondary: #5e554a; --meta: #72695e;
+  --line: rgba(31,27,22,.08); --danger: #8b322b;
+  --font: 'Instrument Sans', Arial, sans-serif;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --card-radius: 16px; --image-radius: 12px; --pill: 999px;
+  --ease: cubic-bezier(.22,1,.36,1); --feedback: 120ms; --switch: 150ms; --fade: 200ms; --enter: 400ms;
+  --tab-height: 76px; --safe-bottom: env(safe-area-inset-bottom,0px);
+}

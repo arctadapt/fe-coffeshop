@@ -1,0 +1,1 @@
+{"framework":"vite","rewrites":[{"source":"/((?!assets/|coffee-fallback.svg|product-placeholder.svg).*)","destination":"/index.html"}]}

@@ -1,0 +1,31 @@
+{
+  "name": "coffee-shop-web",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.6.0",
+    "lucide-react": "^0.468.0",
+    "@fontsource/instrument-sans": "^5.2.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.0",
+    "typescript": "^5.8.3",
+    "@vitejs/plugin-react": "^4.5.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@playwright/test": "^1.51.1"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}
