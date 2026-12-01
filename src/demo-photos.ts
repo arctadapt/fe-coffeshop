@@ -1,61 +1,37 @@
-// Reference photos for the opted-in demonstration merchant only. Real merchant images take priority.
+// Free Unsplash reference photography for the demo merchant only; real merchant photos take precedence.
 export const demoMerchant = 'bc16f2ce-04ad-4c57-a9f1-22b779d8f5a3';
 export const demoPhotos = {
   "americano": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/A_cup_of_Americano.JPG/500px-A_cup_of_Americano.JPG",
-    "source": "https://commons.wikimedia.org/wiki/File:A_cup_of_Americano.JPG",
-    "author": "Airbunny",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    "url": "https://images.unsplash.com/photo-1669872484166-e11b9638b50e?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/a-cup-of-coffee-MBeY2m00Ybc"
   },
   "caffe-latte": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Caffe_Latte_cup.jpg/960px-Caffe_Latte_cup.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Caffe_Latte_cup.jpg",
-    "author": "Maksym Kozlenko",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "url": "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/white-ceramic-cup-with-latte-cafe-art-on-desk-JpQGEArmG0I"
   },
   "cappuccino": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Classic_Cappuccino.jpg/960px-Classic_Cappuccino.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Classic_Cappuccino.jpg",
-    "author": "Jazzbobrown",
-    "license": "Public domain",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    "url": "https://images.unsplash.com/photo-1700127272763-b775d79ecd8c?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/a-cup-of-cappuccino-sitting-on-top-of-a-table-LSZmhnn5qEM"
   },
   "caramel-latte": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Caramel_Latte.jpg/500px-Caramel_Latte.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Caramel_Latte.jpg",
-    "author": "Rosita Martina",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "url": "https://images.unsplash.com/photo-1756132540577-0a8da3e0f0f6?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/iced-coffee-with-caramel-drizzle-and-whipped-cream-yS2s4DRtRLM"
   },
   "chocolate": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Hot_chocolate_drink.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Hot_chocolate_drink.jpg",
-    "author": "AlekhyaDas",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "url": "https://images.unsplash.com/photo-1497048363455-6f3e84db1cae?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/beige-mug-with-hot-chocolate-near-cinnamon-sticks-on-surface-RqBoo_uHIl4"
   },
   "espresso": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/A_cup_of_espresso.jpg/960px-A_cup_of_espresso.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:A_cup_of_espresso.jpg",
-    "author": "Vee Satayamas",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "url": "https://images.unsplash.com/photo-1769179529869-16e8267d2b15?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/a-small-cup-of-black-coffee-on-a-saucer-7jhmhJUedQw"
   },
   "iced-coffee": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Iced_coffee.jpg/960px-Iced_coffee.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Iced_coffee.jpg",
-    "author": "Kim Dae Jeung",
-    "license": "CC0 1.0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    "url": "https://images.unsplash.com/photo-1749104953130-819934417466?auto=format&fit=crop&w=1200&q=80",
+    "source": "https://unsplash.com/photos/iced-coffee-in-a-glass-on-a-wooden-table-RINd-WHrxRk"
   },
   "matcha-latte": {
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Matcha_latte_in_tall_glass.jpg/500px-Matcha_latte_in_tall_glass.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Matcha_latte_in_tall_glass.jpg",
-    "author": "Jochen Meyer",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "url": "https://images.unsplash.com/photo-1751563721808-3b81940b88f7?auto=format&fit=crop&w=640&q=80",
+    "source": "https://unsplash.com/photos/a-glass-of-refreshing-matcha-iced-latte-Oog-4Ox0rv8"
   }
 } as const;
 export function demoPhoto(merchantId: string, name: string): string | null {

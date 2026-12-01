@@ -24,10 +24,10 @@ export function Onboarding({products,start}:{products:Product[];start:()=>void})
         </div>
       </section>
       <figure className="onboarding-visual welcome-photo">
-        <ProductImage key={hero} src={hero} alt={merchant===demoMerchant?'Dua gelas es kopi':photo?.name||'Ilustrasi es kopi susu'} fallback="/coffee-fallback.svg" eager/>
-        <figcaption><span>Segelas untuk setiap suasana</span>{merchant===demoMerchant&&<a href="/photo-credits.html" target="_blank" rel="noopener noreferrer">Kredit foto</a>}</figcaption>
+        <ProductImage key={hero} src={hero} alt={merchant===demoMerchant?'Segelas es kopi':photo?.name||'Ilustrasi es kopi susu'} fallback="/coffee-fallback.svg" eager/>
+        <figcaption><span>Segelas untuk setiap suasana</span></figcaption>
       </figure>
     </div>
-    <footer className="onboarding-footer welcome-footnote"><span>Jelajahi menu dan racik pilihanmu</span>{merchant===demoMerchant&&<a href="/photo-credits.html" target="_blank" rel="noopener noreferrer">Foto ilustrasi menu</a>}</footer>
+    <footer className="onboarding-footer welcome-footnote"><span>Jelajahi menu dan racik pilihanmu</span><span>Pesan sesuai selera</span></footer>
   </main>;
 }
