@@ -1,6 +1,7 @@
 import type { Addon, Category, Product, CartLine, Receipt } from './types';
 import { totals, validMoney } from './cart';
 import { readMenuConfig } from './config';
+import { demoPhoto } from './demo-photos';
 const { base, merchant, shopName, mockOrder, estimatedTax } = readMenuConfig(import.meta.env);
 export { merchant, shopName, mockOrder, estimatedTax };
 export const storageKey = (key: string) => `coffee-shop:${merchant || 'unconfigured'}:${key}:v1`;
@@ -20,7 +21,7 @@ catch {
 } }
 function category(value: unknown): Category { const r = record(value); return { id: str(r.id), name: str(r.name), image_path: image(r.image_path) }; }
 function addon(value: unknown): Addon { const r = record(value); return { id: str(r.id), name: str(r.name), type: str(r.type), price: price(r.price) }; }
-export function product(value: unknown): Product { const r = record(value); return { id: str(r.id), name: str(r.name), price: price(r.price), desc: typeof r.desc === 'string' ? r.desc : null, image_path: image(r.image_path), category_id: str(r.category_id), category: r.category ? category(r.category) : undefined, addons: Array.isArray(r.addons) ? r.addons.map(addon) : [] }; }
+export function product(value: unknown): Product { const r = record(value); return { id: str(r.id), name: str(r.name), price: price(r.price), desc: typeof r.desc === 'string' ? r.desc : null, image_path: image(r.image_path) || demoPhoto(merchant, str(r.name)), category_id: str(r.category_id), category: r.category ? category(r.category) : undefined, addons: Array.isArray(r.addons) ? r.addons.map(addon) : [] }; }
 async function request(path: string, signal?: AbortSignal): Promise<unknown> {
     if (!merchant)
         throw new Error('Menu belum dikonfigurasi. Isi VITE_MERCHANT_ID terlebih dahulu.');

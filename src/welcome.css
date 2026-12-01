@@ -1,0 +1,35 @@
+/* Editorial welcome — warm paper, espresso ink, one photographic focal point. */
+.welcome-shell { max-width: 1180px; }
+.editorial-welcome { min-height: 100dvh; background: var(--background); padding: 24px 20px 0; gap: 28px; }
+.welcome-brand { display:flex; align-items:center; gap:10px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.brand-mark {display:grid;place-items:center;width:40px;height:40px;background:var(--accent);color:var(--on-accent);border-radius:12px;}
+.welcome-brand .wordmark { margin:0; font-size:17px; line-height:24px; font-weight:500; }
+.welcome-edition { margin-left:auto; color:var(--secondary); font-size:12px; }
+.welcome-content { display:grid; gap:24px; align-items:center; flex:1; }
+.editorial-welcome .onboarding-copy {padding: 0; display:flex; flex-direction:column; gap:16px; }
+.welcome-kicker {font-size:13px; color:var(--secondary); font-weight:500;}
+.editorial-welcome h1 {font-size:clamp(40px,8vw,66px);line-height:1.04;letter-spacing:-.045em;margin:0;}
+.editorial-welcome .muted {font-size:16px;line-height:24px;max-width:340px;}
+.welcome-actions {display:grid;gap:12px; margin-top:8px;}
+.welcome-actions .primary {width:100%;justify-content:space-between;min-height:52px;}
+.welcome-menu-note {font-size:12px;color:var(--secondary);}
+.editorial-welcome .welcome-photo {margin:0;display:block;position:relative;background:var(--raised);overflow:hidden;min-height:0;border-radius:20px;}
+.editorial-welcome .welcome-photo .product-image {width:100%;height:clamp(260px,43vh,460px);min-height:0;max-height:none;object-fit:cover;aspect-ratio:auto;}
+.welcome-photo figcaption {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;color:var(--secondary);font-size:12px;line-height:16px;}
+.welcome-photo a,.welcome-footnote a,.menu-photo-credit a {color:inherit;text-decoration:underline;text-underline-offset:3px;}
+.editorial-welcome .welcome-footnote {padding:16px 0 calc(16px + var(--safe-bottom));border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--secondary);line-height:18px;}
+.menu-brand {display:flex;align-items:center;gap:8px;padding:0 0 12px;color:var(--secondary);min-height:44px;text-align:left;font-size:13px;}
+.menu-brand svg:last-child {width:14px;height:14px;}
+.menu-photo-credit {margin:24px 0 4px;text-align:center;font-size:12px;color:var(--secondary);}
+@media(min-width:760px) {
+ .editorial-welcome {padding:32px 44px 0;gap:32px;}
+ .welcome-content {grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:48px;min-height:65vh;}
+ .editorial-welcome .welcome-photo .product-image {height:clamp(420px,64vh,680px);}
+ .welcome-actions {max-width:280px;}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .welcome-brand {animation:coffee-reveal 460ms var(--ease) both;}
+ .welcome-kicker {animation:coffee-reveal 520ms var(--ease) 60ms both;}
+ .editorial-welcome .welcome-actions {animation:coffee-reveal 560ms var(--ease) 260ms both;}
+ .editorial-welcome .welcome-photo {animation:coffee-hero 760ms var(--ease) 120ms both;}
+}
