@@ -55,6 +55,15 @@ export type PaymentRequest={idempotency_id:string;revision:number;method:Method;
 export type RefundCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;business_date:string;terminal_label:string};
 export type RefundSummary={order:{id:string;shift_id:string;status:PosOrder['status'];revision:number;customer_name:string;total:number};payments:Array<{id:string;method:Method;amount:number;reference:string|null;refunded:number;refundable:number}>;refunds:Array<{id:string;payment_id:string;method:Method;amount:number|string;operation_id:string;kind:'refund'|'void';reason:string}>;paid:number;refunded:number;refundable:number;mode:'manual_qa'};
 export type RefundRequest={idempotency_id:string;kind:'refund'|'void';revision:number;reason:string;mode:'manual_qa';confirmed:true;entries:Array<{payment_id:string;amount:number;reference?:string}>};
+export type PrintKind='paid_receipt'|'kitchen_ticket';
+export type PrintStatus='started'|'confirmed'|'failed'|'unknown';
+export type PrintLine={name:string;qty:number;price?:number;subtotal?:number;addons:Array<{name:string;qty:number;price?:number;subtotal?:number}>};
+export type PrintSnapshot={order_id:string;order_revision:number;customer_name:string;order_type:OrderBody['order_type'];paid_at:string;merchant_name:string;mode:'qa';products:PrintLine[];subtotal?:number;total_tax?:number;total?:number;payments?:Array<{method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number;tendered:number;change_amount:number}>};
+export type PrintJob={id:string;order_id:string;shift_id:string;kind:PrintKind;order_revision:number;created_at:string;printable:boolean;customer_name?:string;last_status?:PrintStatus|null;attempt_no?:number|null};
+export type PrintDocument=PrintJob&{snapshot:PrintSnapshot};
+export type PrintAttempt={id:string;job_id:string;attempt_no:number;status:PrintStatus;reason:string|null;result_note:string|null;created_at:string;completed_at:string|null};
+export type PrintDetail={job:PrintDocument;attempts:PrintAttempt[]};
+export type PrintClaim={job:PrintDocument;attempt:PrintAttempt;created:boolean};
 export type OrderQuote={snapshot:PosOrder['snapshot'];quote_hash:string};
 export const posApi={
   login:(userName:string,password:string)=>request<{token:string}>('/auth/login','POST',undefined,{userName,password}),
@@ -89,6 +98,10 @@ export const posApi={
   refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
   refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
   refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
+  printJobs:(s:Session,page=1)=>request<{jobs:PrintJob[];page:number;limit:number}>('/pos/print-jobs?page='+page+'&limit=20','GET',s),
+  printDetail:(s:Session,id:string)=>request<PrintDetail>('/pos/print-jobs/'+encodeURIComponent(id),'GET',s),
+  claimPrint:(s:Session,id:string,body:{idempotency_id:string;reason?:string})=>request<PrintClaim>('/pos/print-jobs/'+encodeURIComponent(id)+'/attempts','POST',s,body),
+  finishPrint:(s:Session,id:string,attempt:string,body:{status:Exclude<PrintStatus,'started'>;note?:string})=>request<PrintAttempt>('/pos/print-jobs/'+encodeURIComponent(id)+'/attempts/'+encodeURIComponent(attempt)+'/result','POST',s,body),
   recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
   snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
   recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
