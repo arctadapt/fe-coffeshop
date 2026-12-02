@@ -22,3 +22,5 @@
 @media(max-width:480px){.pos-fields,.pos-actions{grid-template-columns:1fr}.pos-header{padding:12px}.pos-header-end{gap:6px}.pos-header-end .secondary{min-height:44px;padding:8px 12px}.pos-brand>svg{width:32px;height:32px}.pos-brand strong{font-size:15px}.pos-status{font-size:10px}}
 
 .pos-panel select{font:inherit;color:inherit;width:100%;min-height:52px;border:1px solid #cfc4b8;border-radius:12px;background:var(--background);padding:12px 14px}.pos-panel select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.pos-review-item{display:grid;gap:7px;padding:14px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}.pos-review-item small{color:var(--meta)}.pos-review-item span{font-size:14px}.pos-metric strong{overflow-wrap:anywhere}
