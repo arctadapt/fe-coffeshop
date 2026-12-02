@@ -1,0 +1,69 @@
+// POS Foundation 01D — disposable local QA only; never share customer-order credentials.
+export const methods = ['cash','qris','debit','credit','transfer'] as const;
+export type Method = typeof methods[number];
+export type Amounts = Record<Method, number>;
+export type Reasons = Partial<Record<Method,string>>;
+export type Merchant = {id:string; merchant_name:string};
+export type Profile = {id:string; userName:string; role:string; merchant:Merchant[]};
+export type Terminal = {id:string; label:string; terminal_credential:string};
+export type Shift = {id:string; status:'active'|'closing'|'needs_review'; opening_cash:number|string; business_date:string; opened_at:string};
+export type Comparison = {mode:'simulation'; revision:number; actual:Amounts; expected:Amounts; differences:Amounts; missingReasons:Method[]};
+export type RecoveryCandidate = {id:string;status:Shift['status'];business_date:string;opened_at:string;terminal_label:string};
+export type ClosedShift = {id:string; status:'closed'|'force_closed'|'needs_review'; closing_snapshot?:Comparison};
+export type Session = {token:string; merchant?:Merchant; terminal?:Terminal};
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const local=(h:string)=>['localhost','127.0.0.1','[::1]'].includes(h);
+const base=import.meta.env.VITE_API_URL?.replace(/\/$/,'') || 'http://localhost:3001/v1';
+export function posEnabled() {
+  try {const url=new URL(base);return import.meta.env.VITE_POS_QA_ENABLED==='1' && local(window.location.hostname) && local(url.hostname) && ['http:','https:'].includes(url.protocol) && url.pathname==='/v1' && !url.username && !url.password && !url.search && !url.hash;} catch {return false;}
+}
+export class PosError extends Error {
+  constructor(public status:number){super(({400:'Permintaan tidak valid.',401:'Sesi, PIN, atau kredensial terminal tidak valid.',403:'Akses tidak diizinkan.',404:'Data atau layanan POS tidak tersedia.',409:'Status berubah atau operasi bertentangan. Periksa kembali.',422:'Periksa kembali data yang diisi.',429:'Terlalu banyak percobaan. Coba lagi nanti.'} as Record<number,string>)[status] || 'Layanan POS tidak tersedia.');}
+}
+async function request<T>(path:string,method='GET',session?:Session,body?:unknown):Promise<T>{
+  if(!posEnabled())throw new Error('POS hanya tersedia di lingkungan QA lokal.');
+  const headers:Record<string,string>={Accept:'application/json'};
+  if(body!==undefined)headers['Content-Type']='application/json';
+  if(session){headers.Authorization='Bearer '+session.token;if(session.merchant)headers['x-merchant-id']=session.merchant.id;if(session.terminal){headers['x-pos-terminal-id']=session.terminal.id;headers['x-pos-terminal-credential']=session.terminal.terminal_credential;}}
+  let res:Response;
+  try {res=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error'});} catch {throw new Error('Koneksi terputus. Periksa status sebelum mengulangi operasi.');}
+  if(!res.ok)throw new PosError(res.status);
+  const envelope=await res.json();if(!envelope||!('data' in envelope))throw new Error('Respons POS tidak valid.');
+  return envelope.data as T;
+}
+const key='coffee-shop:pos-qa:session:v1';
+export function loadSession():Session|null{
+  if(!posEnabled())return null;
+  try{const raw=sessionStorage.getItem(key);if(!raw)return null;const s=JSON.parse(raw) as Session;if(typeof s.token!=='string'||!s.token)return null;if(s.merchant&&!uuid.test(s.merchant.id))return null;if(s.terminal&&(!s.merchant||!uuid.test(s.terminal.id)||!/^[a-f0-9]{64}$/.test(s.terminal.terminal_credential)))return null;return s;}catch{return null;}
+}
+export function saveSession(s:Session|null){
+  if(!posEnabled())return;
+  if(s)sessionStorage.setItem(key,JSON.stringify(s));else sessionStorage.removeItem(key);
+}
+export const posApi={
+  login:(userName:string,password:string)=>request<{token:string}>('/auth/login','POST',undefined,{userName,password}),
+  profile:(s:Session)=>request<Profile>('/auth/me','GET',s),
+  logout:(s:Session)=>request<unknown>('/auth/logout','DELETE',s),
+  register:(s:Session,label:string)=>request<Terminal>('/pos/terminals','POST',s,{label}),
+  terminals:(s:Session)=>request<Array<{id:string;label:string;active:boolean}>>('/pos/terminals','GET',s),
+  current:(s:Session)=>request<Shift>('/pos/shifts/current','GET',s),
+  open:(s:Session,pin:string,opening_cash:number)=>request<Shift>('/pos/shifts/open','POST',s,{pin,opening_cash}),
+  movement:(s:Session,body:{idempotency_id:string;direction:'in'|'out';amount:number;reason:string})=>request<{id:string}>('/pos/cash-movements','POST',s,body),
+  begin:(s:Session,actual:Amounts)=>request<Comparison>('/pos/shifts/closing','POST',s,{actual}),
+  detail:(s:Session)=>request<Comparison>('/pos/shifts/closing','GET',s),
+  revise:(s:Session,actual:Amounts,reason:string)=>request<Comparison>('/pos/shifts/closing/revise','POST',s,{actual,reason}),
+  close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
+  setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
+  setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
+  snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
+  recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
+};
+export function money(raw:string,signed=false):number {
+  if(!(signed?/^-?\d+$/:/^\d+$/).test(raw))throw new Error('Nominal wajib diisi dengan angka rupiah bulat (0 jika memang nihil).');
+  const amount=Number(raw);
+  if(!Number.isSafeInteger(amount)||amount>2147483647||amount<(signed?-2147483647:0))throw new Error('Nominal tidak valid.');
+  return amount;
+}
+export function actualAmounts(values:Record<Method,string>):Amounts {return Object.fromEntries(methods.map(m=>[m,money(values[m],m!=='cash')])) as Amounts;}
+export const rupiah=(amount:number|string)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(amount));
