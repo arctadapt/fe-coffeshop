@@ -43,7 +43,7 @@ export function saveSession(s:Session|null){
 export type PosProduct={id:string;name:string;price:number;desc?:string;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';products:OrderItem[]};
-export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled';revision:number;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<OrderItem&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
+export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled';revision:number;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export const posApi={
   login:(userName:string,password:string)=>request<{token:string}>('/auth/login','POST',undefined,{userName,password}),
   profile:(s:Session)=>request<Profile>('/auth/me','GET',s),
