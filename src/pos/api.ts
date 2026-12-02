@@ -47,8 +47,9 @@ export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';prod
 export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string};
 export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa';gateway_unresolved?:boolean;gateway_attempt?:{id:string;status:QrisStatus}|null};
-export type QrisStatus='creating'|'unknown'|'pending'|'failed'|'review'|'settled';
-export type QrisAttempt={id:string;order_id:string;amount:number;status:QrisStatus;qr_url:string|null;payment_id:string|null;mode:'gateway_sandbox'};
+export type QrisStatus='creating'|'unknown'|'pending'|'failed'|'review'|'settled'|'released';
+export type QrisAttempt={id:string;order_id:string;amount:number;status:QrisStatus;qr_url:string|null;payment_id:string|null;released_at?:string|null;mode:'gateway_sandbox'};
+export type QrisCandidate={id:string;order_id:string;shift_id:string;status:QrisStatus;amount:string|number;created_at:string;released_at?:string|null;shift_status:string;customer_name:string};
 export type QrisRequest={idempotency_id:string;revision:number};
 export type PaymentRequest={idempotency_id:string;revision:number;method:Method;mode:'manual_qa';confirmed:true;tendered:number;reference?:string};
 export type RefundCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;business_date:string;terminal_label:string};
@@ -82,6 +83,9 @@ export const posApi={
   qrisAttempts:(s:Session,id:string)=>request<QrisAttempt[]>('/pos/orders/'+encodeURIComponent(id)+'/qris','GET',s),
   createQris:(s:Session,id:string,body:QrisRequest)=>request<QrisAttempt>('/pos/orders/'+encodeURIComponent(id)+'/qris','POST',s,body),
   reconcileQris:(s:Session,id:string,attemptId:string)=>request<QrisAttempt>('/pos/orders/'+encodeURIComponent(id)+'/qris/'+encodeURIComponent(attemptId)+'/reconcile','POST',s),
+  gatewayCandidates:(s:Session,page=1)=>request<{attempts:QrisCandidate[];page:number;limit:number}>('/pos/gateway/qris/reconciliation?page='+page+'&limit=20','GET',s),
+  gatewayCheck:(s:Session,id:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/check','POST',s),
+  gatewayRelease:(s:Session,id:string,reason:string,manager_pin:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/release','POST',s,{reason,manager_pin,confirmed:true}),
   refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
   refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
   refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
