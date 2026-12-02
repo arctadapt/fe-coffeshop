@@ -43,10 +43,13 @@ export function saveSession(s:Session|null){
 export type PosProduct={id:string;name:string;price:number;desc?:string;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';products:OrderItem[]};
-export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid';revision:number;payment_received?:number;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
+export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string};
-export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;remaining:number;mode:'manual_qa'};
+export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa'};
 export type PaymentRequest={idempotency_id:string;revision:number;method:Method;mode:'manual_qa';confirmed:true;tendered:number;reference?:string};
+export type RefundCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;business_date:string;terminal_label:string};
+export type RefundSummary={order:{id:string;shift_id:string;status:PosOrder['status'];revision:number;customer_name:string;total:number};payments:Array<{id:string;method:Method;amount:number;reference:string|null;refunded:number;refundable:number}>;refunds:Array<{id:string;payment_id:string;method:Method;amount:number|string;operation_id:string;kind:'refund'|'void';reason:string}>;paid:number;refunded:number;refundable:number;mode:'manual_qa'};
+export type RefundRequest={idempotency_id:string;kind:'refund'|'void';revision:number;reason:string;mode:'manual_qa';confirmed:true;entries:Array<{payment_id:string;amount:number;reference?:string}>};
 export type OrderQuote={snapshot:PosOrder['snapshot'];quote_hash:string};
 export const posApi={
   login:(userName:string,password:string)=>request<{token:string}>('/auth/login','POST',undefined,{userName,password}),
@@ -72,6 +75,9 @@ export const posApi={
   cancelOrder:(s:Session,id:string,revision:number,reason:string)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id)+'/cancel','POST',s,{revision,reason}),
   paymentSummary:(s:Session,id:string)=>request<PaymentSummary>('/pos/orders/'+encodeURIComponent(id)+'/payments','GET',s),
   recordPayment:(s:Session,id:string,body:PaymentRequest)=>request<PaymentSummary>('/pos/orders/'+encodeURIComponent(id)+'/payments','POST',s,body),
+  refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
+  refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
+  refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
   recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
   snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
   recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
