@@ -1,0 +1,26 @@
+.pos-shell{min-height:100dvh;background:var(--background);color:var(--text)}
+.pos-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--surface)}
+.pos-brand,.pos-header-end{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pos-brand>svg{width:40px;height:40px;padding:9px;background:var(--accent);color:var(--on-accent);border-radius:12px}
+.pos-brand div{display:grid;gap:2px}.pos-brand strong{font-size:17px}.pos-brand span,.pos-eyebrow{font-size:12px;letter-spacing:.08em;color:var(--meta)}
+.pos-status{font-size:12px;padding:6px 12px;background:var(--raised);border:1px solid var(--line);border-radius:999px}
+.pos-body{max-width:1320px;margin:0 auto;padding:clamp(16px,4vw,48px);display:grid;grid-template-columns:minmax(210px,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.pos-sidebar{align-self:start;padding:24px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:grid;gap:16px}
+.pos-sidebar h1{font-size:30px;line-height:1.12}.pos-sidebar dl{margin:0;display:grid;gap:5px}.pos-sidebar dt{font-size:12px;color:var(--meta)}.pos-sidebar dd{margin:0 0 12px;font-weight:500;overflow-wrap:anywhere}
+.pos-main{min-width:0;display:grid;align-content:start;gap:18px}
+.pos-panel{background:var(--surface);padding:clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:20px;display:grid;gap:16px;min-width:0}
+.pos-panel h2{font-size:24px;line-height:1.2;letter-spacing:-.5px}.pos-panel form{display:grid;gap:16px}.pos-panel label{display:grid;gap:7px;font-weight:500;min-width:0}
+.pos-panel input:not([type=checkbox]){width:100%;min-height:52px;border:1px solid #cfc4b8;border-radius:12px;background:var(--background);padding:12px 14px}
+.pos-panel .primary,.pos-panel .secondary{min-height:52px;border-radius:12px}
+.pos-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pos-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pos-pin{display:grid;gap:12px;max-width:360px;width:100%;margin:0 auto}.pos-pin input{text-align:center;letter-spacing:8px;font-size:23px}.pos-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pos-pad button{font-size:18px;min-height:56px}
+.pos-metric{display:grid;gap:12px;padding:20px;background:var(--raised);border-radius:14px}.pos-metric strong{font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.pos-table-wrap{overflow-x:auto}.pos-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:460px}.pos-table th,.pos-table td{text-align:right;padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.pos-table th:first-child{text-align:left}.pos-table thead th{font-size:12px;color:var(--meta)}
+.pos-alert{border:1px solid var(--line);padding:12px 16px;background:var(--raised);border-radius:12px}.pos-alert.error{border-color:var(--danger)}.pos-panel .pos-check{display:flex;align-items:center;gap:10px}.pos-check input{width:20px;height:20px}.pos-panel a{color:var(--accent)}
+@media(max-width:800px){.pos-body{grid-template-columns:1fr}.pos-sidebar{padding:18px}.pos-sidebar dl{grid-template-columns:1fr 1fr;align-items:center}.pos-sidebar dd{margin:0}.pos-header{align-items:flex-start}.pos-header-end{justify-content:flex-end}}
+@media(max-width:480px){.pos-fields,.pos-actions{grid-template-columns:1fr}.pos-header{padding:12px}.pos-header-end{gap:6px}.pos-header-end .secondary{min-height:44px;padding:8px 12px}.pos-brand>svg{width:32px;height:32px}.pos-brand strong{font-size:15px}.pos-status{font-size:10px}}
+
+.pos-panel select{font:inherit;color:inherit;width:100%;min-height:52px;border:1px solid #cfc4b8;border-radius:12px;background:var(--background);padding:12px 14px}.pos-panel select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.pos-review-item{display:grid;gap:7px;padding:14px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}.pos-review-item small{color:var(--meta)}.pos-review-item span{font-size:14px}.pos-metric strong{overflow-wrap:anywhere}

@@ -14,6 +14,8 @@ import { Menu } from './screens/Menu';
 import { Detail } from './screens/Detail';
 import { Cart } from './screens/Cart';
 import { Onboarding } from './screens/Onboarding';
+import PosWorkspace from './pos/PosWorkspace';
+import PortfolioDemo from './pos/PortfolioDemo';
 function DetailRoute(props:Omit<Parameters<typeof Detail>[0],'id'|'initial'|'favorite'|'toggle'>&{products:Product[];favorites:string[];toggle:(p:Product)=>void}) { const {id=''}=useParams();const location=useLocation();const initial=props.products.find(p=>p.id===id)||(location.state as {product?:Product}|null)?.product;return <Detail key={id} id={id} initial={initial?.id===id?initial:undefined} favorite={props.favorites.includes(id)} toggle={props.toggle} add={props.add} back={props.back}/>; }
 function Workspace({token,table}:{token?:string;table?:VerifiedTable}){
   const location=useLocation(), navigate=useNavigate();const path=location.pathname; const welcome=!table&&(path==='/'||path==='/welcome');
@@ -40,5 +42,5 @@ function CustomerRoutes() {
   if (token !== null) return <TableGate key={token} token={token} render={table => <Workspace key={token} token={token} table={table}/>}/>;
   return <Workspace key="regular"/>;
 }
-export default function App(){return <BrowserRouter><Routes><Route path="/table/:token" element={<TableLink/>}/><Route path="*" element={<CustomerRoutes/>}/></Routes></BrowserRouter>;}
+export default function App(){return <BrowserRouter><Routes><Route path="/demo" element={<PortfolioDemo/>}/><Route path="/pos/*" element={<PosWorkspace/>}/><Route path="/table/:token" element={<TableLink/>}/><Route path="*" element={<CustomerRoutes/>}/></Routes></BrowserRouter>;}
 
