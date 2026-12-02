@@ -1,0 +1,55 @@
+import {expect,test} from '@playwright/test';
+import type {PosOrder,PaymentSummary,ManualPayment} from '../src/pos/api';
+test('manual QA split payment recovers a lost response and records cash change',async({page})=>{
+ test.skip(process.env.VITE_POS_QA_ENABLED!=='1','Local QA only');
+ const merchant={id:'11111111-1111-4111-8111-111111111111',merchant_name:'Fixture Coffee'};
+ const terminal={id:'22222222-2222-4222-8222-222222222222',label:'Fixture terminal',terminal_credential:'a'.repeat(64)};
+ const shift={id:'33333333-3333-4333-8333-333333333333',status:'active',opening_cash:200000,business_date:'2026-12-02',opened_at:'2026-12-02T00:00:00Z'};
+ const product={id:'44444444-4444-4444-8444-444444444444',name:'Fixture drink',price:100000,category:{id:'coffee',name:'Coffee'},addons:[]};
+ let order:PosOrder={id:'55555555-5555-4555-8555-555555555555',shift_id:shift.id,status:'pending',revision:1,customer_name:'Fixture payment',order_type:'dine_in',created_at:shift.opened_at,snapshot:{products:[{id:product.id,name:product.name,price:100000,qty:1,subtotal:100000,addons:[]}],subtotal:100000,total_tax:0,total:100000}};
+ const payments:ManualPayment[]=[];
+ const summary=():PaymentSummary=>{const paid=payments.reduce((s,p)=>s+Number(p.amount),0);return {order,payments,total:100000,paid,remaining:100000-paid,mode:'manual_qa'};};
+ await page.addInitScript(s=>sessionStorage.setItem('coffee-shop:pos-qa:session:v1',JSON.stringify(s)),{token:'fixture-token',merchant,terminal});
+ await page.route('**/v1/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname,method=req.method(),body=req.postDataJSON()||{};
+  const ok=(data:unknown,status=200)=>route.fulfill({status,json:{data}});
+  if(path.endsWith('/auth/me'))return ok({id:'fixture',userName:'fixture',role:'Owner',merchant:[merchant]});
+  if(path.endsWith('/terminals'))return ok([{...terminal,active:true}]);
+  if(path.endsWith('/shifts/current'))return ok(shift);
+  if(path.endsWith('/catalog'))return ok({products:[product],page:1,limit:30});
+  if(path.endsWith('/orders'))return ok({orders:order.status==='pending'?[order]:[],page:1,limit:20});
+  if(path.endsWith('/orders/'+order.id))return ok({...order,payment_received:summary().paid});
+  if(path.endsWith('/payments')&&method==='GET')return ok(summary());
+  if(path.endsWith('/payments')&&method==='POST'){
+   expect(body.mode).toBe('manual_qa');expect(body.confirmed).toBe(true);expect(body.revision).toBe(order.revision);
+   const amount=Math.min(body.tendered,summary().remaining);
+   payments.push({id:body.idempotency_id,order_id:order.id,shift_id:shift.id,method:body.method,mode:'manual_qa',amount,tendered:body.tendered,change_amount:body.tendered-amount,reference:body.reference??null,order_revision:body.revision,created_at:shift.opened_at});
+   order={...order,revision:order.revision+1,status:summary().remaining===0?'paid':'pending'};
+   if(payments.length===1)return route.abort();
+   return ok(summary(),201);
+  }
+  return ok(null,404);
+ });
+ await page.goto('/pos');
+ await page.getByRole('button',{name:'Kelola pesanan kasir'}).click();
+ await page.getByRole('button',{name:/Fixture payment/}).click();
+ await page.getByRole('button',{name:'Pembayaran QA',exact:true}).click();
+ await page.getByLabel('Metode pembayaran').selectOption('qris');
+ await page.getByLabel('Nominal diterima (Rp)').fill('40000');
+ await page.getByLabel('Referensi konfirmasi manual').fill('fixture-reference');
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Catat pembayaran QA'}).click();
+ await expect(page.getByRole('alert')).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Kelola pesanan kasir'}).click();
+ await expect(page.getByText('Pembayaran sebelumnya ditemukan di ledger.')).toBeVisible();
+ expect(payments).toHaveLength(1);
+ await page.getByLabel('Nominal diterima (Rp)').fill('70000');
+ await expect(page.getByText(/Kembalian:.*10.000/)).toBeVisible();
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Catat pembayaran QA'}).click();
+ await expect(page.getByText('Lunas · pembayaran QA')).toBeVisible();
+ expect(payments).toHaveLength(2);expect(payments[1]).toMatchObject({amount:60000,change_amount:10000});
+ await page.getByRole('button',{name:'Kembali ke pesanan'}).click();
+ await expect(page.getByText('Pesanan lunas · QA')).toBeVisible();
+});
