@@ -33,5 +33,5 @@ export default function CashierPayment({session,shift,orderId,onBack}:{session:S
  {method==='cash'?<p>Kembalian: {rupiah(Math.max(0,amount-summary.remaining))}</p>:<label>Referensi konfirmasi manual<input required maxLength={120} disabled={busy} value={reference} onChange={e=>{setReference(e.target.value);setConfirmed(false);}}/></label>}
  <label className="pos-check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> Saya mengonfirmasi pembayaran simulasi telah diterima.</label><button className="primary" disabled={busy||!confirmed}>Catat pembayaran QA</button>
  </form>:summary.order.status==='paid'?<p role="status"><strong>Lunas · pembayaran QA</strong></p>:<p>Pesanan tidak dapat dibayar.</p>}</>}
- <button className="secondary" disabled={busy} onClick={()=>onBack(summary)}>Kembali ke pesanan</button></section>;
+ <button className="secondary" disabled={busy||!!pending||!!sessionStorage.getItem(key)} onClick={()=>onBack(summary)}>Kembali ke pesanan</button></section>;
 }
