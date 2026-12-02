@@ -19,7 +19,7 @@ export default function QrisSandbox({session,shift,orderId,summary,onSummary,onB
   setSaved(local);const rows=await posApi.qrisAttempts(session,orderId);
   const unresolved=rows.find(a=>!['settled','released'].includes(a.status)),match=local?rows.find(a=>a.id===local.request.idempotency_id):undefined;
   const row=unresolved||match||(!local?rows[0]:undefined);if(row)await accept(row);else setAttempt(null);
-  setReady(true);
+  setReady(true);return row;
  }
  useEffect(()=>{void run(load);},[]);
  async function create(p:PendingQris){const result=await posApi.createQris(session,p.orderId,p.request);await accept(result);}
@@ -40,7 +40,7 @@ export default function QrisSandbox({session,shift,orderId,summary,onSummary,onB
  {attempt&&['failed','review','unknown'].includes(attempt.status)&&<p className="pos-alert">Jangan membuka pembayaran pengganti. Transaksi memerlukan pemeriksaan sebelum dapat dilanjutkan.</p>}
  {!attempt&&saved&&<button className="secondary" disabled={busy||!ready} onClick={()=>void run(()=>create(saved))}>Pulihkan reservasi dengan ID yang sama</button>}
  {(!attempt||attempt.status==='released')&&!saved&&ready&&summary.remaining>0&&summary.order.status==='pending'&&!summary.gateway_unresolved&&<button className="primary" disabled={busy} onClick={()=>void run(start)}>Buat reservasi sandbox</button>}
- <button className="secondary" disabled={busy} onClick={()=>void run(async()=>{await load();if(attempt&&!['settled','released','failed','review'].includes(attempt.status))await reconcile();})}>Periksa status sandbox</button>
+ <button className="secondary" disabled={busy} onClick={()=>void run(async()=>{const latest=await load();if(latest&&autoStates.includes(latest.status))await accept(await posApi.reconcileQris(session,orderId,latest.id));})}>Periksa status sandbox</button>
  {attempt?.status==='released'&&<p className="pos-alert">Kembali ke metode pembayaran untuk meninjau ulang tagihan sebelum memulai reservasi baru.</p>}{attempt&&autoStates.includes(attempt.status)&&<p className="muted">Pemeriksaan otomatis setiap 30 detik, maksimal 6 kali per sesi. Jika berhenti, gunakan pemeriksaan manual.</p>}
  <button className="secondary" disabled={busy||locked} onClick={onBack}>Kembali ke metode pembayaran</button></section>;
 }
