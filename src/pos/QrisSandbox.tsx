@@ -10,7 +10,7 @@ export default function QrisSandbox({session,shift,orderId,summary,onSummary,onB
  const [attempt,setAttempt]=useState<QrisAttempt|null>(null),[saved,setSaved]=useState<PendingQris|null>(null);
  const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[polls,setPolls]=useState(0);
  const lock=useRef(false);
- async function run(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'Status QRIS belum diketahui.');}finally{lock.current=false;setBusy(false);}}
+ async function run(fn:()=>Promise<unknown>){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'Status QRIS belum diketahui.');}finally{lock.current=false;setBusy(false);}}
  function clear(){sessionStorage.removeItem(key);setSaved(null);}
  async function accept(a:QrisAttempt){setAttempt(a);if(a.status==='released'){const s=await posApi.paymentSummary(session,orderId);onSummary(s);if(s.gateway_unresolved)throw new Error('Masih ada reservasi yang memerlukan pemeriksaan.');clear();setNotice('Reservasi dilepas setelah persetujuan manager.');return;}if(a.status==='settled'){const s=await posApi.paymentSummary(session,orderId);onSummary(s);if(s.order.status!=='paid'||!s.payments.some(p=>p.id===a.payment_id&&p.mode==='gateway_sandbox'))throw new Error('Settlement belum cocok dengan ledger. Periksa kembali.');clear();setNotice('Settlement terverifikasi dan tercatat di ledger.');}}
  async function load(){setReady(false);if(!qrisEnabled())throw new Error('Gateway sandbox belum diaktifkan untuk QA lokal.');
