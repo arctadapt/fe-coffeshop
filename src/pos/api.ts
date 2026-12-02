@@ -8,6 +8,7 @@ export type Profile = {id:string; userName:string; role:string; merchant:Merchan
 export type Terminal = {id:string; label:string; terminal_credential:string};
 export type Shift = {id:string; status:'active'|'closing'|'needs_review'; opening_cash:number|string; business_date:string; opened_at:string};
 export type Comparison = {mode:'simulation'; revision:number; actual:Amounts; expected:Amounts; differences:Amounts; missingReasons:Method[]};
+export type RecoveryCandidate = {id:string;status:Shift['status'];business_date:string;opened_at:string;terminal_label:string};
 export type ClosedShift = {id:string; status:'closed'|'force_closed'|'needs_review'; closing_snapshot?:Comparison};
 export type Session = {token:string; merchant?:Merchant; terminal?:Terminal};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +55,8 @@ export const posApi={
   close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
+  snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
   recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
 };
 export function money(raw:string,signed=false):number {
