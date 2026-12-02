@@ -19,5 +19,5 @@ export const shiftReport=(s:typeof demoShifts[number])=>{
 };
 export const dailyReport=()=>{
  const reports=demoShifts.map(shiftReport);
- return {revenue:reports.reduce((a,r)=>a+r.revenue,0),opening:demoShifts.reduce((a,s)=>a+s.opening,0),refunds:demoShifts.reduce((a,s)=>a+s.refunds.reduce((sum,n)=>sum+n,0),0),absoluteDifference:reports.reduce((a,r)=>a+r.differences.reduce((sum,n)=>sum+Math.abs(n),0),0),byMethod:demoMethods.map((_,i)=>reports.reduce((sum,r)=>sum+r.net[i],0))};
+ return {revenue:reports.reduce((a,r)=>a+r.revenue,0),opening:demoShifts.reduce((a,s)=>a+s.opening,0),refunds:demoShifts.reduce((a,s)=>a+s.refunds.reduce<number>((sum,n)=>sum+n,0),0),absoluteDifference:reports.reduce((a,r)=>a+r.differences.reduce((sum,n)=>sum+Math.abs(n),0),0),byMethod:demoMethods.map((_,i)=>reports.reduce((sum,r)=>sum+r.net[i],0))};
 };
