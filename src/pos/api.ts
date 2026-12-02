@@ -56,10 +56,11 @@ export const posApi={
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
   recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
 };
-export function money(raw:string):number {
-  if(!/^\d+$/.test(raw))throw new Error('Nominal wajib diisi dengan angka rupiah bulat (0 jika memang nihil).');
-  const amount=Number(raw);if(!Number.isSafeInteger(amount)||amount<0)throw new Error('Nominal tidak valid.');
+export function money(raw:string,signed=false):number {
+  if(!(signed?/^-?\d+$/:/^\d+$/).test(raw))throw new Error('Nominal wajib diisi dengan angka rupiah bulat (0 jika memang nihil).');
+  const amount=Number(raw);
+  if(!Number.isSafeInteger(amount)||amount>2147483647||amount<(signed?-2147483647:0))throw new Error('Nominal tidak valid.');
   return amount;
 }
-export function actualAmounts(values:Record<Method,string>):Amounts {return Object.fromEntries(methods.map(m=>[m,money(values[m])])) as Amounts;}
+export function actualAmounts(values:Record<Method,string>):Amounts {return Object.fromEntries(methods.map(m=>[m,money(values[m],m!=='cash')])) as Amounts;}
 export const rupiah=(amount:number|string)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(amount));
