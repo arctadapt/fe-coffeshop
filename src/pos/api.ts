@@ -44,6 +44,7 @@ export type PosProduct={id:string;name:string;price:number;desc?:string;category
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';products:OrderItem[]};
 export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled';revision:number;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
+export type OrderQuote={snapshot:PosOrder['snapshot'];quote_hash:string};
 export const posApi={
   login:(userName:string,password:string)=>request<{token:string}>('/auth/login','POST',undefined,{userName,password}),
   profile:(s:Session)=>request<Profile>('/auth/me','GET',s),
@@ -62,8 +63,9 @@ export const posApi={
   catalog:(s:Session,page=1)=>request<{products:PosProduct[];page:number;limit:number}>('/pos/catalog?page='+page+'&limit=30','GET',s),
   orders:(s:Session,page=1)=>request<{orders:PosOrder[];page:number;limit:number}>('/pos/orders?page='+page+'&limit=20','GET',s),
   order:(s:Session,id:string)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id),'GET',s),
-  createOrder:(s:Session,body:OrderBody,idempotency_id:string)=>request<PosOrder>('/pos/orders','POST',s,{...body,idempotency_id}),
-  editOrder:(s:Session,id:string,body:OrderBody,revision:number)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id),'PUT',s,{...body,revision}),
+  quoteOrder:(s:Session,body:OrderBody)=>request<OrderQuote>('/pos/orders/quote','POST',s,body),
+  createOrder:(s:Session,body:OrderBody,idempotency_id:string,quote_hash:string)=>request<PosOrder>('/pos/orders','POST',s,{...body,idempotency_id,quote_hash}),
+  editOrder:(s:Session,id:string,body:OrderBody,revision:number,quote_hash:string)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id),'PUT',s,{...body,revision,quote_hash}),
   cancelOrder:(s:Session,id:string,revision:number,reason:string)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id)+'/cancel','POST',s,{revision,reason}),
   recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
   snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
