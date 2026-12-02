@@ -7,5 +7,6 @@ import './styles.css';
 import './motion/experience.css';
 import './welcome.css';
 import './table.css';
+import './checkout.css';
 import App from './app';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

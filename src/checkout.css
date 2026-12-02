@@ -1,0 +1,13 @@
+.checkout-review {display:flex;flex-direction:column;gap:16px;min-height:100dvh;}
+.checkout-heading {display:flex;align-items:center;gap:12px;}
+.checkout-heading .icon-button {margin-left:-8px;}
+.checkout-heading h1 {font-size:24px;}
+.checkout-panel {display:grid;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius);padding:16px;}
+.checkout-panel h2 {display:flex;align-items:center;gap:8px;font-weight:500;}
+.checkout-row {display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+.checkout-item {padding-top:12px;border-top:1px solid var(--line);}
+.checkout-item>div {min-width:0;overflow-wrap:anywhere;}
+.checkout-item .price {flex:none;}
+.checkout-total {border-top:1px solid var(--line);padding-top:12px;font-size:18px;}
+.checkout-review-footer {display:grid;gap:12px;margin-top:auto;padding-top:8px;}
+.checkout-review-footer .secondary {width:100%;}
