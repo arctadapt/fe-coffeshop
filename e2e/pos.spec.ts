@@ -4,7 +4,7 @@ const terminal={id:'22222222-2222-4222-8222-222222222222',label:'Kasir depan',te
 const shift={id:'33333333-3333-4333-8333-333333333333',status:'active',opening_cash:200000,business_date:'2026-12-02',opened_at:'2026-12-02T00:00:00Z'};
 const actual={cash:195000,qris:0,debit:0,credit:0,transfer:0};
 const comparison={mode:'simulation',revision:1,actual,expected:{...actual,cash:200000},differences:{...actual,cash:-5000},missingReasons:['cash']};
-test('POS is explicitly gated; blind declaration precedes comparison',async({page})=>{
+for(const loseResponse of [false,true])test('POS blind closing: '+(loseResponse?'lost response is recovered after reload':'normal response'),async({page})=>{
   let state='none';
   await page.setViewportSize({width:1280,height:900});
   await page.route('**/v1/**',async route=>{
@@ -22,7 +22,8 @@ test('POS is explicitly gated; blind declaration precedes comparison',async({pag
     if(path.endsWith('/shifts/open')){expect(body).toEqual({pin:'001234',opening_cash:200000});state='active';return ok(shift,201);}
     if(path.endsWith('/shifts/closing')&&method==='POST'){expect(body.actual).toEqual(actual);state='closing';return ok(comparison,201);}
     if(path.endsWith('/shifts/closing')&&method==='GET'){expect(state).toBe('closing');return ok(comparison);}
-    if(path.endsWith('/shifts/close')){expect(body).toEqual({pin:'001234',revision:1,reasons:{cash:'Fixture discrepancy'}});state='none';return ok({id:shift.id,status:'closed',closing_snapshot:comparison});}
+    if(path.endsWith('/shifts/close')){expect(body).toEqual({pin:'001234',revision:1,reasons:{cash:'Fixture discrepancy'}});state='none';if(loseResponse)return route.abort();return ok({id:shift.id,status:'closed',closing_snapshot:comparison});}
+    if(path.endsWith('/closing-snapshot')){expect(state).toBe('none');return ok({id:shift.id,status:'closed',closing_snapshot:comparison});}
     return ok(null,404);
   });
   await page.goto('/pos');
@@ -46,6 +47,7 @@ test('POS is explicitly gated; blind declaration precedes comparison',async({pag
   await page.getByLabel('Alasan selisih Tunai').fill('Fixture discrepancy');
   await page.getByLabel('PIN pribadi 6 digit').fill('001234');
   await page.getByRole('button',{name:'Verifikasi & tutup shift'}).click();
+  if(loseResponse){await expect(page.getByRole('alert')).toContainText('Status operasi belum terkonfirmasi');await expect(page.getByRole('button',{name:'Verifikasi & tutup shift'})).toHaveCount(0);await page.reload();await expect(page.getByText('Snapshot closing berhasil dipulihkan.')).toBeVisible();}
   await expect(page.getByRole('heading',{name:'Shift selesai'})).toBeVisible();
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
