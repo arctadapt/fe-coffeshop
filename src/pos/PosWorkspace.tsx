@@ -13,7 +13,7 @@ function Pin({value,change,disabled=false,label='PIN pribadi 6 digit'}:{value:st
 function ActualFields({draft,change,disabled}:{draft:Draft;change:(d:Draft)=>void;disabled:boolean}){
   return <div className="pos-fields">{methods.map(m=><label key={m}>{methodLabels[m]} · aktual (Rp)<input required inputMode="numeric" pattern="[0-9]+" value={draft[m]} disabled={disabled} onChange={e=>change({...draft,[m]:e.target.value})} placeholder="Isi nominal, termasuk 0"/></label>)}</div>;
 }
-function Panel({title,description,children}:{title:string;description?:string;children:ReactNode}){return <section className="pos-panel"><h2>{title}</h2>{description&&<p className="muted">{description}</p>}{children}</section>}
+function Panel({title,description,children}:{title:string;description?:string;children?:ReactNode}){return <section className="pos-panel"><h2>{title}</h2>{description&&<p className="muted">{description}</p>}{children}</section>}
 function Summary({comparison}:{comparison:Comparison}){return <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Metode</th><th>Expected</th><th>Aktual</th><th>Selisih</th></tr></thead><tbody>{methods.map(m=><tr key={m}><th>{methodLabels[m]}</th><td>{rupiah(comparison.expected[m])}</td><td>{rupiah(comparison.actual[m])}</td><td className={comparison.differences[m]!==0?'error':''}>{rupiah(comparison.differences[m])}</td></tr>)}</tbody></table></div>}
 
 export default function PosWorkspace(){
