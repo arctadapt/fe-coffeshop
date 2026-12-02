@@ -28,7 +28,7 @@ test('kitchen print queue tracks an uncertain attempt and an explicit reprint',a
  await expect(page.getByText('Latte × 2',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Siapkan cetak',exact:true}).click();
  await page.getByRole('button',{name:'Buka dialog cetak'}).click();
- expect(await page.evaluate(()=>sessionStorage.getItem('fixture-print-count'))).toBe('1');
+ await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('fixture-print-count'))).toBe('1');
  await page.reload();await page.getByRole('button',{name:'Antrean cetak',exact:true}).click();
  await page.getByRole('button',{name:/Kitchen ticket.*Fixture kitchen/}).click();
  await expect(page.getByRole('button',{name:'Buka dialog cetak'})).toHaveCount(0);
@@ -41,5 +41,5 @@ test('kitchen print queue tracks an uncertain attempt and an explicit reprint',a
  await page.getByRole('button',{name:'Cetak berhasil (konfirmasi)'}).click();
  await expect(page.getByText('#2 · Dikonfirmasi kasir')).toBeVisible();
  expect(attempts.map(a=>a.status)).toEqual(['confirmed','unknown']);
- expect(await page.evaluate(()=>sessionStorage.getItem('fixture-print-count'))).toBe('2');
+ await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('fixture-print-count'))).toBe('2');
 });
