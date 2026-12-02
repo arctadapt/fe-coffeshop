@@ -10,6 +10,13 @@ export type Shift = {id:string; status:'active'|'closing'|'needs_review'; openin
 export type Comparison = {mode:'simulation'|'manual_qa'; revision:number; actual:Amounts; expected:Amounts; differences:Amounts; missingReasons:Method[]};
 export type RecoveryCandidate = {id:string;status:Shift['status'];business_date:string;opened_at:string;terminal_label:string};
 export type ClosedShift = {id:string; status:'closed'|'force_closed'|'needs_review'; closing_snapshot?:Comparison};
+export type HandoverItem={id:string;order_id:string;source_shift_id:string;business_date:string;queued_revision:number;queued_at:string;customer_name:string;order_type:'dine_in'|'takeaway';total:string;paid:string};
+export type ClosingOrder={id:string;customer_name:string;order_type:'dine_in'|'takeaway';revision:number;total:string;paid:string;gateway_unresolved:boolean};
+export type HandoverPreview={shift_id:string;page:number;limit:number;orders:ClosingOrder[];pending_count:number;blocked_order_count:number;unresolved_gateway_count:number;open_print_count:number;requires_handover:boolean;can_queue:boolean};
+export type DailyTotals={shift_count:number;received:Amounts;refunded:Amounts;net:Amounts;net_revenue:number;opening_cash:number;cash_in:number;cash_out:number;drawer_expected:Amounts;drawer_actual:Amounts;differences:Amounts;absolute_differences:Amounts;discrepancy_shift_count:number};
+export type DailyReport={business_date:string;mode:'qa_consolidation';total:DailyTotals;by_mode:Record<'simulation'|'manual_qa',DailyTotals>;shifts:Array<{id:string;status:'closed'|'force_closed';revision:number;mode:'simulation'|'manual_qa';closed_at:string;received:Amounts;refunded:Amounts;differences:Amounts;reasons:Reasons}>};
+export type DailySnapshot={id:string;business_date:string;finalized_by:string;reason:string;finalized_at:string;snapshot:DailyReport;review_after_closing?:{unresolved_gateway_count:number}};
+export type DailyPreview={business_date:string;status:'open'|'closing';counts:Record<string,number>;blockers:string[];summary:DailyReport|null;can_initiate:boolean;can_finalize:boolean;closing_shift_id:string|null}|{business_date:string;status:'closed';closing:DailySnapshot};
 export type Session = {token:string; merchant?:Merchant; terminal?:Terminal};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const local=(h:string)=>['localhost','127.0.0.1','[::1]'].includes(h);
@@ -102,6 +109,10 @@ export const posApi={
   printDetail:(s:Session,id:string)=>request<PrintDetail>('/pos/print-jobs/'+encodeURIComponent(id),'GET',s),
   claimPrint:(s:Session,id:string,body:{idempotency_id:string;reason?:string})=>request<PrintClaim>('/pos/print-jobs/'+encodeURIComponent(id)+'/attempts','POST',s,body),
   finishPrint:(s:Session,id:string,attempt:string,body:{status:Exclude<PrintStatus,'started'>;note?:string})=>request<PrintAttempt>('/pos/print-jobs/'+encodeURIComponent(id)+'/attempts/'+encodeURIComponent(attempt)+'/result','POST',s,body),
+  handovers:(s:Session,page=1)=>request<{orders:HandoverItem[];page:number;limit:number}>('/pos/handovers?page='+page+'&limit=20','GET',s),
+  handoverPreview:(s:Session,page=1)=>request<HandoverPreview>('/pos/handovers/closing-preview?page='+page+'&limit=20','GET',s),
+  dailyPreview:(s:Session,date:string)=>request<DailyPreview>('/pos/daily-closings/'+encodeURIComponent(date)+'/preview','GET',s),
+  dailySnapshot:(s:Session,date:string)=>request<DailySnapshot>('/pos/daily-closings/'+encodeURIComponent(date),'GET',s),
   recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
   snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
   recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
