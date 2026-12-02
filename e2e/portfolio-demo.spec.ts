@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+test('public demo remains separate from operational APIs and renders sample documents',async({page})=>{
+ const requests:string[]=[];
+ page.on('request',r=>{if(/\/v1\//.test(new URL(r.url()).pathname))requests.push(r.url());});
+ await page.route('**/v1/**',r=>r.abort());
+ await page.goto('/demo');
+ await expect(page.getByRole('heading',{name:'Ringkasan operasional'})).toBeVisible();
+ await page.getByRole('navigation',{name:'Modul demo'}).getByRole('button',{name:'Dokumen'}).click();
+ await expect(page.getByText('BUKAN BUKTI PEMBAYARAN',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Kitchen ticket',exact:true}).click();
+ await expect(page.getByText('KITCHEN TICKET CONTOH',{exact:true})).toBeVisible();
+ await expect(page.getByText('Total contoh',{exact:true})).toHaveCount(0);
+ await page.getByRole('navigation',{name:'Modul demo'}).getByRole('button',{name:'Serah terima'}).click();
+ await expect(page.getByRole('heading',{name:'Serah terima antarshift'})).toBeVisible();
+ await page.getByRole('navigation',{name:'Modul demo'}).getByRole('button',{name:'Closing harian'}).click();
+ await expect(page.getByRole('heading',{name:'Snapshot closing harian'})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ expect(requests).toEqual([]);
+});
