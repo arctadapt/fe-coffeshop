@@ -1,1 +1,13 @@
-{"framework":"vite","rewrites":[{"source":"/((?!assets/|coffee-fallback.svg|product-placeholder.svg).*)","destination":"/index.html"}]}
+{
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/v1/menu/:path*",
+      "destination": "https://be-coffeshop.vercel.app/v1/menu/:path*"
+    },
+    {
+      "source": "/((?!v1/menu(?:/|$)|assets/|coffee-fallback.svg|product-placeholder.svg).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
