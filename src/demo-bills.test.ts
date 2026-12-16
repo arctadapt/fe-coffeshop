@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {confirmBill,recordPayment,remainingOf,expectedFor,handover,occupied,mergeItem,itemKey,totalOf} from './pos/demoBills.ts';
+import {confirmBill,recordPayment,remainingOf,expectedFor,handover,occupied,mergeItem,itemKey,totalOf,occupyTable,releaseTable} from './pos/demoBills.ts';
 test('open bill reserves table, supports revisions and preserves payments across shifts',()=>{
  const item={id:'latte',name:'Latte',price:25000,qty:1};
  let bills=confirmBill([], [item],'Meja 01',1);
@@ -28,3 +28,5 @@ test('variants merge only with identical options and retain surcharges',()=>{
  const bills=confirmBill([],items,'Meja 01',1);assert.equal(bills[0].items[1].options?.[0].name,'Less sugar');
 });
 test('settled bills cannot be appended',()=>{const item={id:'x',name:'Espresso',price:15000,qty:1};let bills=confirmBill([], [item],null,1);bills=recordPayment(bills,bills[0].id,'Tunai',15000,1);assert.throws(()=>confirmBill(bills,[item],null,1,bills[0].id));});
+
+test('occupancy survives settlement until explicitly released',()=>{const item={id:'espresso',name:'Espresso',price:15000,qty:1};let bills=confirmBill([], [item],'Meja 01',1);const inUse=occupyTable([],'Meja 01');assert.throws(()=>releaseTable(inUse,bills,'Meja 01'));bills=recordPayment(bills,bills[0].id,'Tunai',15000,1);assert.deepEqual(inUse,['Meja 01']);assert.deepEqual(releaseTable(inUse,bills,'Meja 01'),[]);assert.deepEqual(occupyTable(inUse,'Meja 01'),inUse);});

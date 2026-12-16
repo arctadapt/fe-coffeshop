@@ -51,7 +51,7 @@ export function saveSession(s:Session|null){
 export function posProductImage(path?:string|null):string|null{if(!path)return null;try{const url=new URL(path,new URL(base).origin);return ['http:','https:'].includes(url.protocol)?url.href:null;}catch{return null;}}
 export type PosProduct={id:string;name:string;price:number;desc?:string;image_path?:string|null;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
-export type PosTable={id:string;label:string;occupied?:boolean};
+export type PosTable={id:string;label:string;occupied?:boolean;open_bill?:boolean;occupancy_revision?:number};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';table_id?:string;products:OrderItem[]};
 export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string};
@@ -89,6 +89,7 @@ export const posApi={
   close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  releaseTable:(s:Session,id:string,revision:number)=>request<PosTable>('/pos/tables/'+encodeURIComponent(id)+'/release','POST',s,{revision}),
   tables:(s:Session,page=1)=>request<{tables:PosTable[];page:number;limit:number}>('/pos/tables?page='+page+'&limit=50','GET',s),
   catalog:(s:Session,page=1)=>request<{products:PosProduct[];page:number;limit:number}>('/pos/catalog?page='+page+'&limit=30','GET',s),
   orders:(s:Session,page=1)=>request<{orders:PosOrder[];page:number;limit:number}>('/pos/orders?page='+page+'&limit=20','GET',s),

@@ -12,6 +12,8 @@ export const paidOf=(b:Bill)=>b.payments.reduce((n,p)=>n+p.amount,0);
 export const remainingOf=(b:Bill)=>totalOf(b.items)-paidOf(b);
 export const statusOf=(b:Bill)=>remainingOf(b)===0?'Lunas':paidOf(b)>0?'Bayar sebagian':'Belum bayar';
 export function occupied(bills:Bill[],table:string){return bills.find(b=>b.table===table&&remainingOf(b)>0);}
+export function occupyTable(inUse:string[],table:string|null):string[]{return table&&!inUse.includes(table)?[...inUse,table]:inUse;}
+export function releaseTable(inUse:string[],bills:Bill[],table:string):string[]{if(occupied(bills,table))throw Error('Meja masih memiliki open bill.');return inUse.filter(t=>t!==table);}
 export function confirmBill(bills:Bill[],items:Item[],table:string|null,shift:number,editing?:string):Bill[]{
  if(!items.length||!Number.isSafeInteger(totalOf(items))||totalOf(items)<=0)throw Error('Keranjang tidak valid.');
  if(table&&occupied(bills,table)&&occupied(bills,table)?.id!==editing)throw Error('Meja memiliki open bill.');

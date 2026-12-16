@@ -131,3 +131,5 @@
 .hosted-pos .pos-sidebar .demo-nav,.hosted-pos .pos-sidebar .hosted-side-links .secondary{font-size:13px;font-weight:400;line-height:1.45}.hosted-pos .pos-sidebar .demo-nav.active{font-weight:500}.hosted-pos .hosted-shift-chip strong{font-weight:500}
 
 .pos-locked-items{display:grid;gap:8px;background:var(--raised);border-radius:10px;padding:12px}.pos-locked-items .demo-row{font-size:12px;align-items:start}.pos-locked-items>small{font-size:11px;line-height:1.4}
+
+.hosted-table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}.hosted-table-card{display:grid;align-content:start;gap:10px;padding:14px;border-radius:14px;background:var(--background);border:1px solid var(--line)}.hosted-table-card.occupied{background:#f5eadb;border-color:#aa8965}.hosted-table-card .primary,.hosted-table-card .secondary{min-height:40px;padding:8px;font-size:12px}.hosted-table-card .pos-table-picker-heading{justify-content:flex-start;gap:8px}

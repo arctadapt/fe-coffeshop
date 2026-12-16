@@ -27,7 +27,7 @@ test('hosted POS supports open bills, revisions, split payment and shift handove
  await page.getByRole('button',{name:'Tambah Espresso dari katalog',exact:true}).click();
  await page.getByRole('button',{name:'Simpan tambahan'}).click();
  await expect(page.locator('.pos-bill-card')).toContainText('Bayar sebagian');
- await nav.getByRole('button',{name:'Kelola meja'}).click();await expect(page.getByRole('button',{name:/Meja 02 Digunakan/})).toBeVisible();
+ await nav.getByRole('button',{name:'Kelola meja'}).click();const occupiedCard=page.locator('.hosted-table-card').filter({hasText:'Meja 02'});await expect(occupiedCard).toContainText('Open bill');await expect(occupiedCard.getByRole('button',{name:'Tandai kosong'})).toBeDisabled();
  await nav.getByRole('button',{name:'Closing shift'}).click();
  for(const m of ['Tunai','QRIS (simulasi)','Debit','Kredit','Transfer'])await page.getByLabel(m+' · aktual (Rp)',{exact:true}).fill(m==='Tunai'?'210000':'0');
  await expect(page.getByRole('button',{name:'Simpan deklarasi demo'})).toBeDisabled();
@@ -39,7 +39,7 @@ test('hosted POS supports open bills, revisions, split payment and shift handove
  await page.getByRole('button',{name:'Catat pembayaran demo'}).click();
  await expect(page.getByRole('heading',{name:'Riwayat transaksi'})).toBeVisible();
  await expect(page.getByLabel('Dokumen demo')).toContainText('STRUK LUNAS');
- await nav.getByRole('button',{name:'Kelola meja'}).click();await expect(page.getByRole('button',{name:'Meja 02 Tersedia'})).toBeVisible();
+ await nav.getByRole('button',{name:'Kelola meja'}).click();const settledCard=page.locator('.hosted-table-card').filter({hasText:'Meja 02'});await expect(settledCard).toContainText('Digunakan · tidak ada open bill');await settledCard.getByRole('button',{name:'Tandai kosong'}).click();await expect(settledCard).toContainText('Tersedia');
  await nav.getByRole('button',{name:'Pesanan baru',exact:true}).click();
  await page.getByRole('button',{name:'Takeaway',exact:true}).click();await latte.click();await page.getByRole('button',{name:'Tambah ke keranjang',exact:true}).click();await page.getByRole('button',{name:'Bayar sekarang'}).click();await page.getByRole('button',{name:'Catat pembayaran demo'}).click();
  await expect(page.getByLabel('Dokumen demo')).toContainText('Takeaway');
