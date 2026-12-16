@@ -69,6 +69,11 @@ export type QrisAttempt=GatewayEvidence&{late_settlement_eligible?:boolean;id:st
 export type QrisCandidate=GatewayEvidence&{id:string;order_id:string;shift_id:string;status:QrisStatus;amount:string|number;created_at:string;released_at?:string|null;shift_status:string;customer_name:string};
 export type QrisRequest={idempotency_id:string;revision:number};
 export type PaymentRequest={idempotency_id:string;revision:number;method:Method;mode:'manual_qa';confirmed:true;tendered:number;reference?:string;channel_id?:string};
+export type VoidCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;table_info:{label:string}|null};
+export type VoidProduct=PosOrder['snapshot']['products'][number]&{line_index:number;kitchen_status:string|null};
+export type VoidResult={operation_id:string;order_id:string;status:PosOrder['status'];revision:number;previous_total:number;total:number;paid:number;remaining:number;removed:VoidProduct[];kitchen_changes:Array<{ticket_id:string;status:string;revision:number}>};
+export type VoidDetail={order:{id:string;revision:number;status:PosOrder['status'];customer_name:string;total:number;table:{label:string}|null;products:VoidProduct[]};paid:number;blocked:boolean;history:Array<{id:string;kind:'line'|'cancel';order_revision:number;reason:string;result:VoidResult;created_at:string}>};
+export type VoidRequest={idempotency_id:string;kind:'line'|'cancel';revision:number;line_index?:number;reason:string;confirmed:true};
 export type RefundCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;business_date:string;terminal_label:string};
 export type RefundSummary={order:{id:string;shift_id:string;status:PosOrder['status'];revision:number;customer_name:string;total:number};payments:Array<{id:string;method:Method;amount:number;reference:string|null;refunded:number;refundable:number}>;refunds:Array<{id:string;payment_id:string;method:Method;amount:number|string;operation_id:string;kind:'refund'|'void';reason:string}>;paid:number;refunded:number;refundable:number;mode:'manual_qa'};
 export type RefundRequest={idempotency_id:string;kind:'refund'|'void';revision:number;reason:string;mode:'manual_qa';confirmed:true;entries:Array<{payment_id:string;amount:number;reference?:string}>};
@@ -130,6 +135,9 @@ export const posApi={
   gatewayCheck:(s:Session,id:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/check','POST',s),
   gatewayRelease:(s:Session,id:string,reason:string,manager_pin:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/release','POST',s,{reason,manager_pin,confirmed:true}),
   gatewayAcceptLate:(s:Session,id:string,reason:string,manager_pin:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/accept-late-settlement','POST',s,{reason,manager_pin,confirmed:true}),
+  voidCandidates:(s:Session,page=1)=>request<{orders:VoidCandidate[];page:number;limit:number}>('/pos/void-candidates?page='+page+'&limit=20','GET',s),
+  voidDetail:(s:Session,id:string)=>request<VoidDetail>('/pos/orders/'+encodeURIComponent(id)+'/voids','GET',s),
+  recordVoid:(s:Session,id:string,body:VoidRequest,manager_pin:string)=>request<VoidResult>('/pos/orders/'+encodeURIComponent(id)+'/voids','POST',s,{...body,manager_pin}),
   refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
   refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
   refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
