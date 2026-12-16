@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {posApi,qrisEnabled,rupiah,type Session,type Shift,type PaymentSummary,type QrisAttempt,type QrisRequest} from './api';
+import GatewayEvidencePanel from './GatewayEvidencePanel';
 export type PendingQris={orderId:string;request:QrisRequest};
 export const qrisKey=(shiftId:string)=>'coffee-shop:pos-qa:qris-pending:'+shiftId;
 const labels:Record<QrisAttempt['status'],string>={creating:'Reservasi sedang dibuat',unknown:'Status belum diketahui',pending:'Menunggu konfirmasi sandbox',failed:'Gateway melaporkan kegagalan',review:'Memerlukan review manager',settled:'Settlement terverifikasi',released:'Kegagalan diverifikasi dan dilepas manager'};
@@ -36,6 +37,7 @@ export default function QrisSandbox({session,shift,orderId,summary,onSummary,onB
  return <section className="pos-qris-panel" aria-label="QRIS sandbox"><h3>QRIS sandbox</h3><p className="muted">Lingkungan pengujian lokal. Jangan melakukan pembayaran nyata. Status ditentukan oleh server, bukan oleh gambar QR atau browser.</p>
  {error&&<p className="pos-alert error" role="alert">{error}</p>}{notice&&<p className="pos-alert" role="status">{notice}</p>}
  <div className="pos-metric"><span>Nominal sandbox</span><strong>{rupiah(attempt?.amount??summary.remaining)}</strong><span role="status">{attempt?labels[attempt.status]:saved?'Reservasi belum terkonfirmasi':'Belum ada reservasi'}</span></div>
+ {attempt&&<GatewayEvidencePanel evidence={attempt}/>}
  {attempt&&attempt.status==='pending'&&<p className="pos-alert">Reservasi tersedia. Tampilan QR pembayaran sengaja belum diaktifkan; pengujian status dilakukan tanpa memindai atau mengirim dana.</p>}
  {attempt&&['failed','review','unknown'].includes(attempt.status)&&<p className="pos-alert">Jangan membuka pembayaran pengganti. Transaksi memerlukan pemeriksaan sebelum dapat dilanjutkan.</p>}
  {!attempt&&saved&&<button className="secondary" disabled={busy||!ready} onClick={()=>void run(()=>create(saved))}>Pulihkan reservasi dengan ID yang sama</button>}

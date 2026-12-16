@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {posApi,qrisEnabled,rupiah,type Session,type QrisCandidate,type QrisAttempt} from './api';
+import GatewayEvidencePanel from './GatewayEvidencePanel';
 export default function ManagerGateway({session,back}:{session:Session;back:()=>void}){
  const [rows,setRows]=useState<QrisCandidate[]>([]),[page,setPage]=useState(1),[more,setMore]=useState(false);
  const [selected,setSelected]=useState<QrisCandidate|null>(null),[checked,setChecked]=useState<QrisAttempt|null>(null);
@@ -20,7 +21,7 @@ export default function ManagerGateway({session,back}:{session:Session;back:()=>
  <button className="secondary" disabled={busy} onClick={()=>void run(()=>load(page))}>Muat daftar terbaru</button>
  {rows.map(row=><button className="pos-product" key={row.id} disabled={busy} onClick={()=>choose(row)}><span><strong>{row.customer_name}</strong><small>{row.status} · Shift {row.shift_status}</small></span>{rupiah(row.amount)}</button>)}{!rows.length&&<p className="muted">Tidak ada kandidat rekonsiliasi.</p>}
  <div className="pos-actions"><button className="secondary" disabled={busy||page===1} onClick={()=>void run(()=>load(page-1))}>Sebelumnya</button><button className="secondary" disabled={busy||!more} onClick={()=>void run(()=>load(page+1))}>Berikutnya</button></div>
- {selected&&<div className="pos-line"><h3>{selected.customer_name}</h3><p>{rupiah(selected.amount)} · {selected.id}</p><p>Status: {checked?.status??selected.status}</p>
+ {selected&&<div className="pos-line"><h3>{selected.customer_name}</h3><p>{rupiah(selected.amount)} · {selected.id}</p><p>Status: {checked?.status??selected.status}</p><GatewayEvidencePanel evidence={checked??selected}/>
  <button className="secondary" disabled={busy||!qrisEnabled()} onClick={()=>void run(check)}>Verifikasi status sandbox</button>
  {checked?.status==='review'&&<p className="pos-alert">Status bertentangan atau memerlukan review. Tidak dapat dilepas secara otomatis.</p>}
  {allowed&&<form onSubmit={(e:FormEvent)=>{e.preventDefault();void run(release);}}><p>Gateway telah melaporkan kegagalan. Server akan memverifikasi ulang sebelum melepas reservasi.</p>
