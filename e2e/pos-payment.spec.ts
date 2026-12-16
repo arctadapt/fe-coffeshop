@@ -7,6 +7,7 @@ test('manual QA split payment recovers a lost response and records cash change',
  const shift={id:'33333333-3333-4333-8333-333333333333',status:'active',opening_cash:200000,business_date:'2026-12-02',opened_at:'2026-12-02T00:00:00Z'};
  const product={id:'44444444-4444-4444-8444-444444444444',name:'Fixture drink',price:100000,category:{id:'coffee',name:'Coffee'},addons:[]};
  let order:PosOrder={id:'55555555-5555-4555-8555-555555555555',shift_id:shift.id,status:'pending',revision:1,customer_name:'Fixture payment',order_type:'dine_in',created_at:shift.opened_at,snapshot:{products:[{id:product.id,name:product.name,price:100000,qty:1,subtotal:100000,addons:[]}],subtotal:100000,total_tax:0,total:100000}};
+ const channel={id:'66666666-6666-4666-8666-666666666666',method:'qris',provider:'Fixture Bank',terminal_label:'EDC 01',active:true};
  const payments:ManualPayment[]=[];
  const summary=():PaymentSummary=>{const paid=payments.reduce((s,p)=>s+Number(p.amount),0);return {order,payments,total:100000,paid,remaining:100000-paid,mode:'manual_qa'};};
  await page.addInitScript(s=>sessionStorage.setItem('coffee-shop:pos-qa:session:v1',JSON.stringify(s)),{token:'fixture-token',merchant,terminal});
@@ -19,9 +20,11 @@ test('manual QA split payment recovers a lost response and records cash change',
   if(path.endsWith('/catalog'))return ok({products:[product],page:1,limit:30});
   if(path.endsWith('/orders'))return ok({orders:order.status==='pending'?[order]:[],page:1,limit:20});
   if(path.endsWith('/orders/'+order.id))return ok({...order,payment_received:summary().paid});
+  if(path.endsWith('/payment-channels'))return ok({channels:[channel],page:1,limit:50});
   if(path.endsWith('/payments')&&method==='GET')return ok(summary());
   if(path.endsWith('/payments')&&method==='POST'){
    expect(body.mode).toBe('manual_qa');expect(body.confirmed).toBe(true);expect(body.revision).toBe(order.revision);
+   if(body.method==='qris')expect(body.channel_id).toBe(channel.id);
    const amount=Math.min(body.tendered,summary().remaining);
    payments.push({id:body.idempotency_id,order_id:order.id,shift_id:shift.id,method:body.method,mode:'manual_qa',amount,tendered:body.tendered,change_amount:body.tendered-amount,reference:body.reference??null,order_revision:body.revision,created_at:shift.opened_at});
    order={...order,revision:order.revision+1,status:summary().remaining===0?'paid':'pending'};
@@ -35,6 +38,7 @@ test('manual QA split payment recovers a lost response and records cash change',
  await page.getByRole('button',{name:/Fixture payment/}).click();
  await page.getByRole('button',{name:'Pembayaran QA',exact:true}).click();
  await page.getByLabel('Metode pembayaran').selectOption('qris');
+ await page.getByLabel('Bank / terminal').selectOption(channel.id);
  await page.getByLabel('Nominal diterima (Rp)').fill('40000');
  await page.getByLabel('Referensi konfirmasi manual').fill('fixture-reference');
  await page.getByRole('checkbox').check();
