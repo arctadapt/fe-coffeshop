@@ -15,8 +15,8 @@ export function occupied(bills:Bill[],table:string){return bills.find(b=>b.table
 export function confirmBill(bills:Bill[],items:Item[],table:string|null,shift:number,editing?:string):Bill[]{
  if(!items.length||!Number.isSafeInteger(totalOf(items))||totalOf(items)<=0)throw Error('Keranjang tidak valid.');
  if(table&&occupied(bills,table)&&occupied(bills,table)?.id!==editing)throw Error('Meja memiliki open bill.');
- if(editing){const old=bills.find(b=>b.id===editing);if(!old||old.shift!==shift||paidOf(old)>0||old.table!==table)throw Error('Bill tidak dapat diubah.');
- return bills.map(b=>b.id===editing?{...b,items:items.map(i=>({...i,options:i.options?.map(a=>({...a}))})),revision:b.revision+1}:b);}
+ if(editing){const old=bills.find(b=>b.id===editing);if(!old||old.shift!==shift||remainingOf(old)<=0||old.table!==table)throw Error('Bill tidak dapat diubah.');
+ return bills.map(b=>b.id===editing?{...b,items:[...b.items,...items.map(i=>({...i,options:i.options?.map(a=>({...a}))}))],revision:b.revision+1}:b);}
  return [...bills,{id:'DEMO-'+String(bills.length+1).padStart(3,'0'),table,items:items.map(i=>({...i,options:i.options?.map(a=>({...a}))})),payments:[],revision:1,shift}];
 }
 export function recordPayment(bills:Bill[],id:string,method:Method,amount:number,shift:number):Bill[]{

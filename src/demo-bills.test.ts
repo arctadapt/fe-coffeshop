@@ -6,15 +6,17 @@ test('open bill reserves table, supports revisions and preserves payments across
  let bills=confirmBill([], [item],'Meja 01',1);
  assert.equal(remainingOf(bills[0]),25000);
  assert.throws(()=>confirmBill(bills,[item],'Meja 01',1));
- bills=confirmBill(bills,[{...item,qty:2}],'Meja 01',1,bills[0].id);
+ bills=confirmBill(bills,[item],'Meja 01',1,bills[0].id);
  bills=recordPayment(bills,bills[0].id,'Tunai',10000,1);
- assert.throws(()=>confirmBill(bills,[item],'Meja 01',1,bills[0].id));
- assert.throws(()=>recordPayment(bills,bills[0].id,'Tunai',40001,1));
+ bills=confirmBill(bills,[item],'Meja 01',1,bills[0].id);
+ assert.equal(remainingOf(bills[0]),65000);
+ assert.equal(bills[0].payments[0].amount,10000);
+ assert.throws(()=>recordPayment(bills,bills[0].id,'Tunai',65001,1));
  bills=handover(bills,1,2);
- bills=recordPayment(bills,bills[0].id,'Tunai',40000,2);
+ bills=recordPayment(bills,bills[0].id,'Tunai',65000,2);
  assert.equal(remainingOf(bills[0]),0);assert.equal(occupied(bills,'Meja 01'),undefined);
  assert.equal(expectedFor(bills,1,200000).Tunai,210000);
- assert.equal(expectedFor(bills,2,200000).Tunai,240000);
+ assert.equal(expectedFor(bills,2,200000).Tunai,265000);
 });
 
 test('variants merge only with identical options and retain surcharges',()=>{
@@ -25,3 +27,4 @@ test('variants merge only with identical options and retain surcharges',()=>{
  assert.equal(items.length,2);assert.notEqual(itemKey(regular),itemKey(less));assert.equal(items[1].qty,2);assert.equal(totalOf(items),88000);
  const bills=confirmBill([],items,'Meja 01',1);assert.equal(bills[0].items[1].options?.[0].name,'Less sugar');
 });
+test('settled bills cannot be appended',()=>{const item={id:'x',name:'Espresso',price:15000,qty:1};let bills=confirmBill([], [item],null,1);bills=recordPayment(bills,bills[0].id,'Tunai',15000,1);assert.throws(()=>confirmBill(bills,[item],null,1,bills[0].id));});

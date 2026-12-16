@@ -129,3 +129,5 @@
 }
 
 .hosted-pos .pos-sidebar .demo-nav,.hosted-pos .pos-sidebar .hosted-side-links .secondary{font-size:13px;font-weight:400;line-height:1.45}.hosted-pos .pos-sidebar .demo-nav.active{font-weight:500}.hosted-pos .hosted-shift-chip strong{font-weight:500}
+
+.pos-locked-items{display:grid;gap:8px;background:var(--raised);border-radius:10px;padding:12px}.pos-locked-items .demo-row{font-size:12px;align-items:start}.pos-locked-items>small{font-size:11px;line-height:1.4}
