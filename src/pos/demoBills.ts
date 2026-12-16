@@ -5,7 +5,14 @@ import type {Addon} from '../types.ts';
 export type Item={id:string;name:string;price:number;qty:number;options?:Addon[]};
 export const itemKey=(i:Item)=>JSON.stringify([i.id,...(i.options||[]).map(a=>a.id).sort()]);
 export function mergeItem(items:Item[],item:Item):Item[]{const key=itemKey(item),old=items.find(i=>itemKey(i)===key);return old?items.map(i=>itemKey(i)===key?{...i,qty:Math.min(99,i.qty+item.qty)}:i):[...items,item];}
-export type Payment={method:Method;amount:number;shift:number};
+export type DemoChannel={id:string;method:Exclude<Method,'Tunai'>;provider:string;terminal:string};
+export const demoChannels:DemoChannel[]=[
+ ...(['BCA','Mandiri'] as const).flatMap((provider,i)=>(['QRIS (simulasi)','Debit','Kredit'] as const).map((method,j)=>({id:'edc-'+i+'-'+j,method,provider,terminal:'EDC 0'+(i+1)}))),
+ {id:'transfer-bca',method:'Transfer',provider:'BCA',terminal:'Transfer 01'},
+ {id:'transfer-mandiri',method:'Transfer',provider:'Mandiri',terminal:'Transfer 02'}
+];
+export type Payment={method:Method;amount:number;shift:number;channel?:DemoChannel};
+export function channelTotals(bills:Bill[],shift:number){return demoChannels.map(channel=>({...channel,received:bills.flatMap(b=>b.payments).filter(p=>p.shift===shift&&p.channel?.id===channel.id).reduce((n,p)=>n+p.amount,0)}));}
 export type Bill={id:string;table:string|null;items:Item[];payments:Payment[];revision:number;shift:number;mergedInto?:string;tableHistory?:Array<{from:string;to:string}>;mergeHistory?:Array<{orderId:string;table:string;start:number;count:number}>};
 export const totalOf=(items:Item[])=>items.reduce((n,i)=>n+i.price*i.qty,0);
 export const paidOf=(b:Bill)=>b.payments.reduce((n,p)=>n+p.amount,0);
@@ -23,9 +30,10 @@ export function confirmBill(bills:Bill[],items:Item[],table:string|null,shift:nu
  return bills.map(b=>b.id===editing?{...b,items:[...b.items,...items.map(i=>({...i,options:i.options?.map(a=>({...a}))}))],revision:b.revision+1}:b);}
  return [...bills,{id:'DEMO-'+String(bills.length+1).padStart(3,'0'),table,items:items.map(i=>({...i,options:i.options?.map(a=>({...a}))})),payments:[],revision:1,shift}];
 }
-export function recordPayment(bills:Bill[],id:string,method:Method,amount:number,shift:number):Bill[]{
+export function recordPayment(bills:Bill[],id:string,method:Method,amount:number,shift:number,channelId?:string):Bill[]{
+ const channel=demoChannels.find(c=>c.id===channelId);if(method==='Tunai'?!!channelId:!channel||channel.method!==method)throw Error('Pilih terminal pembayaran yang sesuai.');
  const b=bills.find(x=>x.id===id);if(!b||b.shift!==shift||!methods.includes(method)||!Number.isSafeInteger(amount)||amount<=0||amount>remainingOf(b))throw Error('Nominal pembayaran tidak valid.');
- return bills.map(x=>x.id===id?{...x,payments:[...x.payments,{method,amount,shift}]}:x);
+ return bills.map(x=>x.id===id?{...x,payments:[...x.payments,{method,amount,shift,...(channel?{channel:{...channel}}:{})}]}:x);
 }
 export function expectedFor(bills:Bill[],shift:number,opening:number):Record<Method,number>{
  return Object.fromEntries(methods.map(m=>[m,bills.flatMap(b=>b.payments).filter(p=>p.shift===shift&&p.method===m).reduce((n,p)=>n+p.amount,0)+(m==='Tunai'?opening:0)])) as Record<Method,number>;
