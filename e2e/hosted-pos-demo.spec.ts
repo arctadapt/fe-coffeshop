@@ -7,7 +7,9 @@ test('hosted POS supports open bills, revisions, split payment and shift handove
  const nav=page.getByRole('navigation',{name:'Navigasi kasir'});
  const latte=page.getByRole('button',{name:'Tambah Cafe Latte dari katalog',exact:true});
  await expect(latte).toBeDisabled();
- await page.getByRole('button',{name:'Meja 02 Pilih meja'}).click();await latte.click();
+ await page.getByRole('button',{name:'Meja 02 Pilih meja'}).click();
+ await expect(page.getByRole('group',{name:'Pilih meja demo'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Ubah meja'})).toBeVisible();await latte.click();
  await page.getByRole('button',{name:'Bayar nanti'}).click();
  await expect(page.getByRole('heading',{name:'Daftar pesanan'})).toBeVisible();
  await expect(page.getByLabel('Dokumen demo')).toContainText('KITCHEN TICKET DEMO');
