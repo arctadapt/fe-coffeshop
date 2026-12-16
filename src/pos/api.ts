@@ -50,8 +50,9 @@ export function saveSession(s:Session|null){
 }
 export type PosProduct={id:string;name:string;price:number;desc?:string;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
-export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';products:OrderItem[]};
-export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
+export type PosTable={id:string;label:string};
+export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';table_id?:string;products:OrderItem[]};
+export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string};
 export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa';gateway_unresolved?:boolean;gateway_attempt?:{id:string;status:QrisStatus}|null};
 export type QrisStatus='creating'|'unknown'|'pending'|'failed'|'review'|'settled'|'released';
@@ -65,7 +66,7 @@ export type RefundRequest={idempotency_id:string;kind:'refund'|'void';revision:n
 export type PrintKind='paid_receipt'|'kitchen_ticket';
 export type PrintStatus='started'|'confirmed'|'failed'|'unknown';
 export type PrintLine={name:string;qty:number;price?:number;subtotal?:number;addons:Array<{name:string;qty:number;price?:number;subtotal?:number}>};
-export type PrintSnapshot={order_id:string;order_revision:number;customer_name:string;order_type:OrderBody['order_type'];paid_at:string;merchant_name:string;mode:'qa';products:PrintLine[];subtotal?:number;total_tax?:number;total?:number;payments?:Array<{method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number;tendered:number;change_amount:number}>};
+export type PrintSnapshot={order_id:string;order_revision:number;customer_name:string;order_type:OrderBody['order_type'];table?:PosTable;paid_at:string;merchant_name:string;mode:'qa';products:PrintLine[];subtotal?:number;total_tax?:number;total?:number;payments?:Array<{method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number;tendered:number;change_amount:number}>};
 export type PrintJob={id:string;order_id:string;shift_id:string;kind:PrintKind;order_revision:number;created_at:string;printable:boolean;customer_name?:string;last_status?:PrintStatus|null;attempt_no?:number|null};
 export type PrintDocument=PrintJob&{snapshot:PrintSnapshot};
 export type PrintAttempt={id:string;job_id:string;attempt_no:number;status:PrintStatus;reason:string|null;result_note:string|null;created_at:string;completed_at:string|null};
@@ -87,6 +88,7 @@ export const posApi={
   close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  tables:(s:Session,page=1)=>request<{tables:PosTable[];page:number;limit:number}>('/pos/tables?page='+page+'&limit=50','GET',s),
   catalog:(s:Session,page=1)=>request<{products:PosProduct[];page:number;limit:number}>('/pos/catalog?page='+page+'&limit=30','GET',s),
   orders:(s:Session,page=1)=>request<{orders:PosOrder[];page:number;limit:number}>('/pos/orders?page='+page+'&limit=20','GET',s),
   order:(s:Session,id:string)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id),'GET',s),
