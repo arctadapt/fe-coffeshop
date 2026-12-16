@@ -51,7 +51,7 @@ for(const lostResponse of [false,true])test('cashier creates, edits and cancels 
  await page.emulateMedia({media:'screen'});
  await page.getByRole('button',{name:'Takeaway',exact:true}).click();
  await expect(page.getByRole('button',{name:'Cetak struk sebelum pembayaran'})).toBeDisabled();
- await page.getByRole('button',{name:'Tambah Cafe Latte'}).click();
+ await page.getByRole('button',{name:'Tambah Cafe Latte',exact:true}).click();
  await page.getByRole('button',{name:'Tinjau harga server'}).click();
  await page.getByRole('button',{name:'Simpan perubahan'}).click();
  await expect(page.getByText('Perubahan pesanan tersimpan.')).toBeVisible();

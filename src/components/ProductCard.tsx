@@ -18,7 +18,7 @@ export function QuickProductCard({product,disabled=false,quantity=0,add,target}:
   add();setAdded(true);clearTimeout(timer.current);timer.current=setTimeout(()=>setAdded(false),850);
   void flyToCart(image.current?.querySelector('img')??null,target());
  }
- return <button type="button" className="product-card pos-quick-card enter-item" aria-label={'Tambah '+product.name} disabled={disabled} onClick={onAdd}>
+ return <button type="button" className="product-card pos-quick-card enter-item" aria-label={'Tambah '+product.name+' dari katalog'} disabled={disabled} onClick={onAdd}>
   <div className="pos-card-media" ref={image}><ProductImage key={product.image_path} src={product.image_path} alt={product.name}/>{quantity>0&&<span className="pos-card-count" aria-hidden="true">{quantity}</span>}</div>
   <span className="product-name">{product.name}</span><small className="pos-card-category">{product.category}</small>
   <span className="product-footer"><Price value={product.price} animate={false}/><span className="add-button" aria-hidden="true"><span key={String(added)} className="icon-swap">{added?<Check/>:<Plus/>}</span></span></span>
