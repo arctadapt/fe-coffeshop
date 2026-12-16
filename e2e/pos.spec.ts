@@ -15,6 +15,7 @@ for(const loseResponse of [false,true])test('POS blind closing: '+(loseResponse?
     expect(req.headers().authorization).toBe('Bearer fixture-token');
     if(path==='/v1/auth/me')return ok({id:'fixture',userName:'fixture',role:'Owner',merchant:[merchant]});
     expect(req.headers()['x-merchant-id']).toBe(merchant.id);
+    if(path==='/v1/pos/access-policy')return ok({staff_cashier_required:false});
     if(path==='/v1/pos/terminals')return method==='POST'?ok(terminal,201):ok([{id:terminal.id,label:terminal.label,active:true}]);
     expect(req.headers()['x-pos-terminal-id']).toBe(terminal.id);
     expect(req.headers()['x-pos-terminal-credential']).toBe(terminal.terminal_credential);
