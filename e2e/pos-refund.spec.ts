@@ -32,5 +32,5 @@ test('independent manager approves a partial QA refund and recovers a lost respo
  expect(pending).not.toContain('456789');
  await page.reload();await page.getByRole('button',{name:'Refund & Void',exact:true}).click();
  await expect(page.getByText('Operasi sebelumnya ditemukan di ledger refund.')).toBeVisible();
- await expect(page.getByText('Rp75.000',{exact:false}).first()).toBeVisible();expect(writes).toBe(1);
+ await expect(page.getByText(/Rp\s*75\.000/).first()).toBeVisible();expect(writes).toBe(1);
 });
