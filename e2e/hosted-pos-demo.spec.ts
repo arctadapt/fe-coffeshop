@@ -5,7 +5,13 @@ test('hosted POS demo supports table-first orders and isolated closing',async({p
  await page.route('**/v1/**',r=>r.abort());
  await page.goto('/pos/demo');
  await page.getByRole('button',{name:'Buka shift demo'}).click();
- const latte=page.getByRole('button',{name:/Cafe Latte/});
+ const latte=page.getByRole('button',{name:'Tambah Cafe Latte',exact:true});
+ await expect(page.getByRole('img',{name:'Cafe Latte'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Menu pelanggan'})).toHaveCSS('color','rgb(31, 27, 22)');
+ await expect(page.getByRole('link',{name:'Laporan contoh'})).toHaveCSS('color','rgb(31, 27, 22)');
+ await page.getByRole('button',{name:'Non coffee',exact:true}).click();
+ await expect(latte).toHaveCount(0);
+ await page.getByRole('button',{name:'Semua',exact:true}).click();
  await expect(latte).toBeDisabled();
  await page.getByRole('button',{name:'Meja 02 Pilih meja'}).click();
  await expect(latte).toBeEnabled();await latte.click();

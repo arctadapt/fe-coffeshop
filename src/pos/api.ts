@@ -48,7 +48,8 @@ export function saveSession(s:Session|null){
   if(!posEnabled())return;
   if(s)sessionStorage.setItem(key,JSON.stringify(s));else sessionStorage.removeItem(key);
 }
-export type PosProduct={id:string;name:string;price:number;desc?:string;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
+export function posProductImage(path?:string|null):string|null{if(!path)return null;try{const url=new URL(path,new URL(base).origin);return ['http:','https:'].includes(url.protocol)?url.href:null;}catch{return null;}}
+export type PosProduct={id:string;name:string;price:number;desc?:string;image_path?:string|null;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
 export type PosTable={id:string;label:string};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';table_id?:string;products:OrderItem[]};
