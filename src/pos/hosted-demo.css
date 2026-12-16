@@ -133,3 +133,5 @@
 .pos-locked-items{display:grid;gap:8px;background:var(--raised);border-radius:10px;padding:12px}.pos-locked-items .demo-row{font-size:12px;align-items:start}.pos-locked-items>small{font-size:11px;line-height:1.4}
 
 .hosted-table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}.hosted-table-card{display:grid;align-content:start;gap:10px;padding:14px;border-radius:14px;background:var(--background);border:1px solid var(--line)}.hosted-table-card.occupied{background:#f5eadb;border-color:#aa8965}.hosted-table-card .primary,.hosted-table-card .secondary{min-height:40px;padding:8px;font-size:12px}.hosted-table-card .pos-table-picker-heading{justify-content:flex-start;gap:8px}
+
+.hosted-transfer{display:grid;gap:12px;border:1px solid var(--line);padding:16px}.hosted-transfer h3{margin:0}.hosted-table-card .secondary{white-space:normal}

@@ -6,14 +6,16 @@ export type Item={id:string;name:string;price:number;qty:number;options?:Addon[]
 export const itemKey=(i:Item)=>JSON.stringify([i.id,...(i.options||[]).map(a=>a.id).sort()]);
 export function mergeItem(items:Item[],item:Item):Item[]{const key=itemKey(item),old=items.find(i=>itemKey(i)===key);return old?items.map(i=>itemKey(i)===key?{...i,qty:Math.min(99,i.qty+item.qty)}:i):[...items,item];}
 export type Payment={method:Method;amount:number;shift:number};
-export type Bill={id:string;table:string|null;items:Item[];payments:Payment[];revision:number;shift:number};
+export type Bill={id:string;table:string|null;items:Item[];payments:Payment[];revision:number;shift:number;mergedInto?:string;tableHistory?:Array<{from:string;to:string}>;mergeHistory?:Array<{orderId:string;table:string;start:number;count:number}>};
 export const totalOf=(items:Item[])=>items.reduce((n,i)=>n+i.price*i.qty,0);
 export const paidOf=(b:Bill)=>b.payments.reduce((n,p)=>n+p.amount,0);
-export const remainingOf=(b:Bill)=>totalOf(b.items)-paidOf(b);
-export const statusOf=(b:Bill)=>remainingOf(b)===0?'Lunas':paidOf(b)>0?'Bayar sebagian':'Belum bayar';
+export const remainingOf=(b:Bill)=>b.mergedInto?0:totalOf(b.items)-paidOf(b);
+export const statusOf=(b:Bill)=>b.mergedInto?'Digabung':remainingOf(b)===0?'Lunas':paidOf(b)>0?'Bayar sebagian':'Belum bayar';
 export function occupied(bills:Bill[],table:string){return bills.find(b=>b.table===table&&remainingOf(b)>0);}
 export function occupyTable(inUse:string[],table:string|null):string[]{return table&&!inUse.includes(table)?[...inUse,table]:inUse;}
 export function releaseTable(inUse:string[],bills:Bill[],table:string):string[]{if(occupied(bills,table))throw Error('Meja masih memiliki open bill.');return inUse.filter(t=>t!==table);}
+export function moveBill(bills:Bill[],inUse:string[],id:string,destination:string,shift:number):Bill[]{const b=bills.find(o=>o.id===id);if(!b?.table||b.shift!==shift||remainingOf(b)<=0||destination===b.table||inUse.includes(destination)||occupied(bills,destination))throw Error('Meja tujuan harus tersedia dan bill masih aktif.');return bills.map(o=>o.id===id?{...o,table:destination,revision:o.revision+1,tableHistory:[...(o.tableHistory||[]),{from:b.table!,to:destination}]}:o);}
+export function mergeBills(bills:Bill[],source:string,target:string,shift:number):Bill[]{const a=bills.find(b=>b.id===source),b=bills.find(b=>b.id===target);if(!a?.table||!b?.table||a.table===b.table||a.shift!==shift||b.shift!==shift||remainingOf(a)<=0||remainingOf(b)<=0)throw Error('Pilih dua open bill dine-in pada shift ini.');if(paidOf(a)>0&&paidOf(b)>0)throw Error('Kedua bill sudah menerima pembayaran; tidak dapat digabung.');const keep=paidOf(a)>0?a:b,drop=keep===a?b:a;return bills.map(o=>o.id===drop.id?{...o,mergedInto:keep.id,revision:o.revision+1}:o.id===keep.id?{...o,table:b.table,items:[...keep.items,...drop.items],revision:o.revision+1,mergeHistory:[...(keep.mergeHistory||[]),...(drop.mergeHistory||[]),{orderId:drop.id,table:drop.table!,start:keep.items.length,count:drop.items.length}]}:o);}
 export function confirmBill(bills:Bill[],items:Item[],table:string|null,shift:number,editing?:string):Bill[]{
  if(!items.length||!Number.isSafeInteger(totalOf(items))||totalOf(items)<=0)throw Error('Keranjang tidak valid.');
  if(table&&occupied(bills,table)&&occupied(bills,table)?.id!==editing)throw Error('Meja memiliki open bill.');
