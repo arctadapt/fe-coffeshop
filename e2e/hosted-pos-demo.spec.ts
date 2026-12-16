@@ -77,8 +77,8 @@ test('custom options preserve separate variants, price and kitchen document',asy
  await page.getByRole('button',{name:'Meja 02 Pilih meja'}).click();
  const latte=page.getByRole('button',{name:'Tambah Caffe Latte dari katalog',exact:true});
  await latte.click();let dialog=page.getByRole('dialog');
- await dialog.getByRole('radio',{name:/Large/}).check();await dialog.getByRole('radio',{name:'Less sugar',exact:true}).check();
- await dialog.getByRole('radio',{name:/Oat milk/}).check();
+ await dialog.getByText('Large',{exact:false}).first().click();await dialog.getByText('Less sugar',{exact:true}).click();
+ await dialog.getByText('Oat milk',{exact:false}).first().click();
  await dialog.getByRole('button',{name:'Tambah ke keranjang',exact:true}).click();
  await latte.click();await page.getByRole('dialog').getByRole('button',{name:'Tambah ke keranjang',exact:true}).click();
  await expect(page.locator('.hosted-cart-items .pos-cart-line')).toHaveCount(2);

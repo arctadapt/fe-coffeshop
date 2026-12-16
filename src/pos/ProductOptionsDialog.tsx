@@ -8,7 +8,7 @@ import {ProductImage} from '../components/ProductImage';
 type Product={name:string;price:number;image_path:string|null;addons:Addon[]};
 export default function ProductOptionsDialog({product,initial,quantity=1,close,confirm}:{product:Product;initial?:Addon[];quantity?:number;close:()=>void;confirm:(options:Addon[])=>void}){
  const ref=useRef<HTMLDialogElement>(null);
- const groups=groupOptions(product.addons);
+ const groups=groupOptions(product.addons.map(a=>({...a,price:Number(a.price)})));
  const [selected,setSelected]=useState<Addon[]>(()=>groups.map(([,items])=>items.find(a=>initial?.some(o=>o.id===a.id))||items.find(a=>/^(regular|normal|dairy milk)$/i.test(a.name))||items[0]));
  useEffect(()=>{const d=ref.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close();};},[]);
  const price=(product.price+selected.reduce((n,a)=>n+Number(a.price),0))*quantity;

@@ -43,7 +43,7 @@ export default function HostedPosDemo(){
  const discrepancy=methods.some(m=>Number(actual[m])!==expected[m]);
  function open(e:FormEvent){e.preventDefault();if(!validAmount(openingInput))return;setOpening(Number(openingInput));setStage('orders');setView('new');setTableExpanded(true);}
  function add(p:DemoProduct){if(!ready||stage!=='orders')return;if(p.addons.length)setCustom({product:p});else addConfigured(p,[]);}
- function addConfigured(p:DemoProduct,options:Addon[],line?:Item){if(!ready||stage!=='orders')return;const item:Item={id:p.id,name:p.name,price:p.price+options.reduce((n,a)=>n+a.price,0),qty:line?.qty||1,options:options.map(a=>({...a}))};setCart(old=>mergeItem(line?old.filter(i=>itemKey(i)!==itemKey(line)):old,item));setCustom(null);setReceipt(null);}
+ function addConfigured(p:DemoProduct,options:Addon[],line?:Item){if(!ready||stage!=='orders')return;const item:Item={id:p.id,name:p.name,price:p.price+options.reduce((n,a)=>n+a.price,0),qty:line?.qty||1,options:options.map(a=>({...a}))};const other=cart.find(i=>itemKey(i)===itemKey(item)&&(!line||itemKey(i)!==itemKey(line)));if((other?.qty||0)+item.qty>99){setCustom(null);setMessage('Maksimal 99 item dengan opsi yang sama. Keranjang tidak berubah.');return;}setCart(old=>mergeItem(line?old.filter(i=>itemKey(i)!==itemKey(line)):old,item));setCustom(null);setReceipt(null);}
  function quantity(key:string,delta:number){setCart(old=>old.map(i=>itemKey(i)===key?{...i,qty:Math.min(99,i.qty+delta)}:i).filter(i=>i.qty>0));}
  function editOptions(i:Item){const product=menu.find(p=>p.id===i.id);if(product?.addons.length)setCustom({product,line:i});}
  function chooseType(next:typeof type){if(!editing&&next!==type){setType(next);setTable(null);setTableExpanded(next==='dine_in');}}
