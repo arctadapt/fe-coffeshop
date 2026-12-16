@@ -58,6 +58,8 @@ export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';tabl
 import type {Ticket,KitchenStatus} from './kitchenModel';
 export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;kitchen_confirmed?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;table_history?:unknown[];merge_history?:unknown[];merged_into?:string;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type PaymentChannel={id:string;method:Exclude<Method,'cash'>;provider:string;terminal_label:string;active:boolean};
+export type ShiftReviewEntry={id:string;order_id:string;method:Method;channel_snapshot:Omit<PaymentChannel,'active'>|null;mode:string;reference:string|null;created_at:string;kind:'payment'|'refund';amount:string;customer_name:string;bill_status:PosOrder['status'];table_info:{label:string}|null};
+export type ShiftPaymentReview={shift_id:string;page:number;limit:number;summary:{bill_count:number;entry_count:number;received:string;refunded:string;net:string};channels:Array<ChannelReportRow&{payment_count:number}>;entries:ShiftReviewEntry[];open_bill_count:number;unresolved_gateway_count:number;synthetic_entry_count:number;legacy_transaction_count:number;noncash_settlement_verified:boolean};
 export type ChannelReportRow={method:Method;channel_id:string|null;channel_snapshot:Omit<PaymentChannel,'active'>|null;mode:string;received:string;refunded:string;net:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string;channel_id?:string|null;channel_snapshot?:Omit<PaymentChannel,'active'>|null};
 export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa';gateway_unresolved?:boolean;gateway_attempt?:{id:string;status:QrisStatus}|null};
@@ -89,6 +91,7 @@ export const posApi={
   open:(s:Session,pin:string,opening_cash:number)=>request<Shift>('/pos/shifts/open','POST',s,{pin,opening_cash}),
   movement:(s:Session,body:{idempotency_id:string;direction:'in'|'out';amount:number;reason:string})=>request<{id:string}>('/pos/cash-movements','POST',s,body),
   closingChannels:(s:Session,id?:string)=>request<{channels:ClosingChannel[]}>(id?'/pos/shifts/'+encodeURIComponent(id)+'/closing-channels':'/pos/shifts/closing/channels','GET',s),
+  shiftPaymentReview:(s:Session,page=1)=>request<ShiftPaymentReview>('/pos/shifts/payment-review?page='+page+'&limit=25','GET',s),
   beginCash:(s:Session,actual_cash:number)=>request<Comparison>('/pos/shifts/closing','POST',s,{actual_cash}),
   reviseCash:(s:Session,actual_cash:number,reason:string)=>request<Comparison>('/pos/shifts/closing/revise','POST',s,{actual_cash,reason}),
   begin:(s:Session,actual:Amounts,actual_channels?:Record<string,number>)=>request<Comparison>('/pos/shifts/closing','POST',s,{actual,actual_channels}),
