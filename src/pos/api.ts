@@ -4,6 +4,7 @@ export type Method = typeof methods[number];
 export type Amounts = Record<Method, number>;
 export type Reasons = Partial<Record<Method,string>>;
 export type Merchant = {id:string; merchant_name:string};
+export type KitchenStaff={user_id:string;username:string;active:boolean;updated_at:string};
 export type Profile = {id:string; userName:string; role:string; merchant:Merchant[]};
 export type Terminal = {id:string; label:string; terminal_credential:string};
 export type Shift = {id:string; status:'active'|'closing'|'needs_review'; opening_cash:number|string; business_date:string; opened_at:string};
@@ -110,6 +111,9 @@ export const posApi={
   close:(s:Session,pin:string,revision:number,reasons:Reasons,channel_reasons?:Record<string,string>)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons,channel_reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  kitchenAccess:(s:Session)=>request<{role:'barista';permissions:string[]}>('/pos/kitchen/access','GET',s),
+  kitchenStaff:(s:Session,page=1)=>request<{staff:KitchenStaff[];page:number;limit:number}>('/pos/kitchen/staff?page='+page+'&limit=20','GET',s),
+  changeKitchenStaff:(s:Session,id:string,active:boolean)=>request<{user_id:string;active:boolean}>('/pos/kitchen/staff/'+encodeURIComponent(id),'PUT',s,{active}),
   kitchenAcknowledge:(s:Session,id:string,revision:number)=>request<Ticket>('/pos/kitchen/tickets/'+encodeURIComponent(id)+'/acknowledge-correction','POST',s,{revision}),
   kitchenTickets:(s:Session,page=1)=>request<{tickets:Ticket[];page:number;limit:number;overdue_count:number}>('/pos/kitchen/tickets?page='+page+'&limit=30','GET',s),
   kitchenAdvance:(s:Session,id:string,revision:number,status:KitchenStatus)=>request<Ticket>('/pos/kitchen/tickets/'+encodeURIComponent(id)+'/status','POST',s,{revision,status}),
