@@ -20,7 +20,7 @@ test('independent manager approves a partial QA refund and recovers a lost respo
   }return ok(null,404);
  });
  await page.goto('/pos');
- await page.getByRole('button',{name:'Refund & Void',exact:true}).click();
+ await page.getByRole('button',{name:'Refund pembayaran',exact:true}).click();
  await page.getByRole('button',{name:/Fixture customer/}).click();
  await page.getByLabel('Nominal refund Tunai').fill('25000');
  await page.getByLabel('Alasan tindakan').fill('Fixture refund');
@@ -30,7 +30,7 @@ test('independent manager approves a partial QA refund and recovers a lost respo
  await expect(page.getByRole('alert')).toBeVisible();
  const pending=await page.evaluate(()=>sessionStorage.getItem('coffee-shop:pos-qa:refund-pending:11111111-1111-4111-8111-111111111111:manager-fixture'));
  expect(pending).not.toContain('456789');
- await page.reload();await page.getByRole('button',{name:'Refund & Void',exact:true}).click();
+ await page.reload();await page.getByRole('button',{name:'Refund pembayaran',exact:true}).click();
  await expect(page.getByText('Operasi sebelumnya ditemukan di ledger refund.')).toBeVisible();
  await expect(page.getByText(/Rp\s*75\.000/).first()).toBeVisible();expect(writes).toBe(1);
 });
