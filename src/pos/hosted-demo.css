@@ -95,3 +95,35 @@
  .hosted-pos .hosted-service-types{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:no-preference){.hosted-pos .hosted-order-context,.hosted-pos .hosted-cart-panel{animation:coffee-reveal 300ms var(--ease) both}.hosted-pos .hosted-pay-method,.hosted-pos .demo-nav{transition:background-color 180ms var(--ease),color 180ms var(--ease),border-color 180ms var(--ease)}}
+
+/* Keep the cashier frame on screen; only the product list and cart items scroll. */
+.hosted-pos .hosted-catalog-scroll{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b9a99a transparent;padding:4px 5px 8px 4px;max-height:clamp(240px,55dvh,560px)}
+.hosted-pos .hosted-catalog-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}
+.hosted-pos .hosted-catalog-scroll .pos-catalog-grid{align-content:start;align-items:stretch}
+.hosted-pos .hosted-cart-items{scrollbar-width:thin;scrollbar-color:#b9a99a transparent}
+@media(min-width:901px) and (min-height:650px){
+ .hosted-pos-order-mode{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .hosted-pos-order-mode .pos-header{position:relative;top:auto;flex:0 0 auto}
+ .hosted-pos-order-mode .pos-body{flex:1 1 0;min-height:0;min-width:0;width:100%;align-items:stretch;overflow:hidden}
+ .hosted-pos-order-mode .pos-sidebar{position:static;align-self:stretch;min-height:0;max-height:none;overflow-y:auto;align-content:start;overscroll-behavior-y:contain}
+ .hosted-pos-order-mode .pos-main{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .hosted-pos-order-mode .hosted-demo-notice,.hosted-pos-order-mode .pos-main>.pos-alert,.hosted-pos-order-mode .hosted-order-context{flex:0 0 auto}
+ .hosted-pos-order-mode .hosted-order-context .pos-table-options{max-height:100px;overflow-y:auto;overscroll-behavior-y:contain;padding:3px;scrollbar-width:thin}
+ .hosted-pos-order-mode .hosted-order-workspace{flex:1 1 0;min-height:0;align-items:stretch;overflow:hidden;animation:none}
+ .hosted-pos-order-mode .pos-catalog-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ .hosted-pos-order-mode .pos-catalog-panel>:not(.hosted-catalog-scroll){flex:0 0 auto}
+ .hosted-pos-order-mode .hosted-catalog-scroll{flex:1 1 0;max-height:none}
+ .hosted-pos-order-mode .pos-cart-panel{position:static;align-self:stretch;min-height:0;max-height:none;overflow:hidden;animation:none}
+ .hosted-pos-order-mode .pos-cart-heading,.hosted-pos-order-mode .hosted-cart-footer{flex:0 0 auto}
+ .hosted-pos-order-mode .hosted-cart-items{flex:1 1 0;min-height:0;align-content:start;overflow-y:auto}
+ .hosted-pos-order-mode .hosted-cart-footer{margin-top:0}
+}
+@media(min-width:901px) and (min-height:650px) and (max-height:760px){
+ .hosted-pos-order-mode .pos-panel{padding:12px;gap:9px}
+ .hosted-pos-order-mode .pos-catalog-panel .chip{min-height:36px;padding:6px 12px}
+ .hosted-pos-order-mode .hosted-cart-footer .pos-metric strong{font-size:24px}
+ .hosted-pos-order-mode .hosted-cart-footer .pos-actions button{min-height:42px}
+}
+@media(max-width:900px),(max-height:649px){
+ .hosted-pos .hosted-catalog-scroll{max-height:clamp(240px,48dvh,520px)}
+}

@@ -41,3 +41,33 @@ test('hosted POS supports open bills, revisions, split payment and shift handove
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(requests).toEqual([]);
 });
+
+
+test('cashier catalogue scrolls independently while sidebar, table and payment stay visible',async({page})=>{
+ await page.setViewportSize({width:1024,height:768});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/pos/demo');
+ await page.getByRole('button',{name:'Buka shift demo'}).click();
+ await page.getByRole('button',{name:'Meja 02 Pilih meja'}).click();
+ const catalog=page.getByRole('region',{name:'Daftar menu POS'});
+ const payment=page.getByRole('button',{name:'Bayar sekarang',exact:true});
+ await expect(catalog).toBeVisible();
+ await expect(payment).toBeVisible();
+ await expect.poll(()=>catalog.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ const before=await payment.boundingBox();
+ const table=page.getByRole('button',{name:'Ubah meja'});
+ const tableBefore=await table.boundingBox();
+ await catalog.hover();
+ await page.mouse.wheel(0,600);
+ await expect.poll(()=>catalog.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ expect(await payment.boundingBox()).toEqual(before);
+ expect(await table.boundingBox()).toEqual(tableBefore);
+ expect(await page.evaluate(()=>({y:window.scrollY,overflow:document.documentElement.scrollHeight-window.innerHeight}))).toEqual({y:0,overflow:0});
+ await page.getByRole('button',{name:'Tambah Butter Croissant dari katalog',exact:true}).click();
+ await expect(payment).toBeEnabled();
+ await expect(payment).toBeInViewport();
+ await page.setViewportSize({width:390,height:844});
+ await expect(catalog).toBeVisible();
+ await expect(page.getByRole('button',{name:/1 item ·/})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
