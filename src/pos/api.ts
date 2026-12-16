@@ -7,7 +7,9 @@ export type Merchant = {id:string; merchant_name:string};
 export type Profile = {id:string; userName:string; role:string; merchant:Merchant[]};
 export type Terminal = {id:string; label:string; terminal_credential:string};
 export type Shift = {id:string; status:'active'|'closing'|'needs_review'; opening_cash:number|string; business_date:string; opened_at:string};
-export type Comparison = {mode:'simulation'|'manual_qa'; revision:number; actual:Amounts; expected:Amounts; differences:Amounts; missingReasons:Method[]};
+export type ClosingChannel={key:string;method:Exclude<Method,'cash'>;provider:string;terminal_label:string};
+export type ChannelComparison=ClosingChannel&{expected:number;actual:number;difference:number;missing_reason:boolean;reason:string};
+export type Comparison = {mode:'simulation'|'manual_qa'; revision:number; actual:Amounts; expected:Amounts; differences:Amounts; missingReasons:Method[];channels?:ChannelComparison[]};
 export type RecoveryCandidate = {id:string;status:Shift['status'];business_date:string;opened_at:string;terminal_label:string};
 export type ClosedShift = {id:string; status:'closed'|'force_closed'|'needs_review'; closing_snapshot?:Comparison};
 export type HandoverItem={id:string;order_id:string;source_shift_id:string;business_date:string;queued_revision:number;queued_at:string;customer_name:string;order_type:'dine_in'|'takeaway';total:string;paid:string};
@@ -86,10 +88,11 @@ export const posApi={
   current:(s:Session)=>request<Shift>('/pos/shifts/current','GET',s),
   open:(s:Session,pin:string,opening_cash:number)=>request<Shift>('/pos/shifts/open','POST',s,{pin,opening_cash}),
   movement:(s:Session,body:{idempotency_id:string;direction:'in'|'out';amount:number;reason:string})=>request<{id:string}>('/pos/cash-movements','POST',s,body),
-  begin:(s:Session,actual:Amounts)=>request<Comparison>('/pos/shifts/closing','POST',s,{actual}),
+  closingChannels:(s:Session,id?:string)=>request<{channels:ClosingChannel[]}>(id?'/pos/shifts/'+encodeURIComponent(id)+'/closing-channels':'/pos/shifts/closing/channels','GET',s),
+  begin:(s:Session,actual:Amounts,actual_channels?:Record<string,number>)=>request<Comparison>('/pos/shifts/closing','POST',s,{actual,actual_channels}),
   detail:(s:Session)=>request<Comparison>('/pos/shifts/closing','GET',s),
-  revise:(s:Session,actual:Amounts,reason:string)=>request<Comparison>('/pos/shifts/closing/revise','POST',s,{actual,reason}),
-  close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
+  revise:(s:Session,actual:Amounts,reason:string,actual_channels?:Record<string,number>)=>request<Comparison>('/pos/shifts/closing/revise','POST',s,{actual,reason,actual_channels}),
+  close:(s:Session,pin:string,revision:number,reasons:Reasons,channel_reasons?:Record<string,string>)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons,channel_reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
   kitchenTickets:(s:Session,page=1)=>request<{tickets:Ticket[];page:number;limit:number;overdue_count:number}>('/pos/kitchen/tickets?page='+page+'&limit=30','GET',s),
@@ -133,7 +136,7 @@ export const posApi={
   dailySnapshot:(s:Session,date:string)=>request<DailySnapshot>('/pos/daily-closings/'+encodeURIComponent(date),'GET',s),
   recoveryCandidates:(s:Session)=>request<RecoveryCandidate[]>('/pos/shifts/recovery-candidates','GET',s),
   snapshot:(s:Session,id:string)=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/closing-snapshot','GET',s),
-  recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
+  recover:(s:Session,id:string,body:{manager_pin:string;reason:string;actual?:Amounts;reasons?:Reasons;actual_channels?:Record<string,number>;channel_reasons?:Record<string,string>})=>request<ClosedShift>('/pos/shifts/'+encodeURIComponent(id)+'/recover','POST',s,body),
 };
 export function money(raw:string,signed=false):number {
   if(!(signed?/^-?\d+$/:/^\d+$/).test(raw))throw new Error('Nominal wajib diisi dengan angka rupiah bulat (0 jika memang nihil).');

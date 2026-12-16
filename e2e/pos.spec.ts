@@ -18,7 +18,8 @@ for(const loseResponse of [false,true])test('POS blind closing: '+(loseResponse?
     if(path==='/v1/pos/terminals')return method==='POST'?ok(terminal,201):ok([{id:terminal.id,label:terminal.label,active:true}]);
     expect(req.headers()['x-pos-terminal-id']).toBe(terminal.id);
     expect(req.headers()['x-pos-terminal-credential']).toBe(terminal.terminal_credential);
-    if(path.endsWith('/shifts/current'))return state==='none'?ok(null,404):ok({...shift,status:state});
+    if(path.endsWith('/shifts/closing/channels')||path.endsWith('/closing-channels'))return ok({channels:[]});
+  if(path.endsWith('/shifts/current'))return state==='none'?ok(null,404):ok({...shift,status:state});
     if(path.endsWith('/shifts/open')){expect(body).toEqual({pin:'001234',opening_cash:200000});state='active';return ok(shift,201);}
     if(path.endsWith('/shifts/closing')&&method==='POST'){expect(body.actual).toEqual(actual);state='closing';return ok(comparison,201);}
     if(path.endsWith('/shifts/closing')&&method==='GET'){expect(state).toBe('closing');return ok(comparison);}
