@@ -27,7 +27,7 @@ for(const loseResponse of [false,true])test('POS blind closing: '+(loseResponse?
     return ok(null,404);
   });
   await page.goto('/pos');
-  if(process.env.VITE_POS_QA_ENABLED!=='1'){await expect(page.getByRole('heading',{name:'POS belum tersedia'})).toBeVisible();return;}
+  if(process.env.VITE_POS_QA_ENABLED!=='1'){await expect(page.getByRole('heading',{name:'Simulasi POS kasir'})).toBeVisible();return;}
   await page.getByLabel('Username').fill('fixture');await page.getByLabel('Kata sandi').fill('fixture-password');
   await page.getByRole('button',{name:'Masuk',exact:true}).click();
   await page.getByRole('button',{name:'Fixture Coffee'}).click();

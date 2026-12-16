@@ -31,6 +31,7 @@ export function Onboarding({products,start}:{products:Product[];start:()=>void})
         <h1 id="coffee-title">Good coffee.<br/><em>Better days.</em></h1>
         <p>Awali harimu dengan sesuatu yang kamu suka. Temukan minuman favorit dan racik setiap tegukan sesuai seleramu.</p>
         <button className="coffee-cta" onClick={start}>Mulai <span>Jelajahi menu <ArrowRight aria-hidden="true"/></span></button>
+        <a className="coffee-pos-link" href="/pos">Akses kasir POS <ArrowRight aria-hidden="true"/></a>
         <div className="coffee-hero-note"><span>01 — THE MENU</span><span>Espresso · Milk coffee · Non coffee</span></div>
       </div>
       <figure className="coffee-hero-image">

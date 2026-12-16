@@ -3,6 +3,7 @@ import {Coffee,LogOut,Monitor,Wallet,LockKeyhole,RefreshCw,ShieldCheck,ArrowDown
 import {posApi,posEnabled,loadSession,saveSession,PosError,methods,money,actualAmounts,rupiah,type Session,type Profile,type Shift,type Comparison,type ClosedShift,type Method,type Reasons,type RecoveryCandidate} from './api';
 import './pos.css';
 import CashierOrders from './CashierOrders';
+import HostedPosDemo from './HostedPosDemo';
 import ManagerRefunds from './ManagerRefunds';
 import ManagerGateway from './ManagerGateway';
 import PrintQueue from './PrintQueue';
@@ -22,7 +23,7 @@ function Panel({title,description,children}:{title:string;description?:string;ch
 function Summary({comparison}:{comparison:Comparison}){return <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Metode</th><th>Expected</th><th>Aktual</th><th>Selisih</th></tr></thead><tbody>{methods.map(m=><tr key={m}><th>{methodLabels[m]}</th><td>{rupiah(comparison.expected[m])}</td><td>{rupiah(comparison.actual[m])}</td><td className={comparison.differences[m]!==0?'error':''}>{rupiah(comparison.differences[m])}</td></tr>)}</tbody></table></div>}
 
 export default function PosWorkspace(){
-  if(!posEnabled())return <main className="pos-shell"><Panel title="POS belum tersedia" description="Fase Foundation hanya dapat digunakan pada lingkungan QA lokal yang diaktifkan secara eksplisit."><a href="/">Kembali ke menu pelanggan</a></Panel></main>;
+  if(!posEnabled())return <HostedPosDemo/>;
   return <LocalPos/>;
 }
 function LocalPos(){
