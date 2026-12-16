@@ -75,9 +75,10 @@ export type VoidResult={operation_id:string;order_id:string;status:PosOrder['sta
 export type VoidRefundPayment={id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number;reference:string|null;channel_snapshot?:Omit<PaymentChannel,'active'>|null};
 export type VoidDetail={refund_payments?:VoidRefundPayment[];cash_refund_eligible:boolean;taxes:Array<{name:string;percentage:number}>;order:{id:string;revision:number;status:PosOrder['status'];customer_name:string;total:number;table:{label:string}|null;products:VoidProduct[]};paid:number;blocked:boolean;history:Array<{id:string;kind:'line'|'cancel';order_revision:number;reason:string;result:VoidResult;created_at:string}>};
 export type VoidRequest={idempotency_id:string;kind:'line'|'cancel';revision:number;line_index?:number;quantity?:number;refund_cash?:number;refund_entries?:Array<{payment_id:string;amount:number;reference?:string}>;kitchen_correction?:boolean;reason:string;confirmed:true};
+export type RefundShift={id:string;business_date:string;terminal_label:string};
 export type RefundCandidate={id:string;customer_name:string;order_type:OrderBody['order_type'];status:PosOrder['status'];revision:number;shift_id:string;total:string;business_date:string;terminal_label:string};
-export type RefundSummary={order:{id:string;shift_id:string;status:PosOrder['status'];revision:number;customer_name:string;total:number};payments:Array<{id:string;method:Method;amount:number;reference:string|null;refunded:number;refundable:number}>;refunds:Array<{id:string;payment_id:string;method:Method;amount:number|string;operation_id:string;kind:'refund'|'void';reason:string}>;paid:number;refunded:number;refundable:number;mode:'manual_qa'};
-export type RefundRequest={idempotency_id:string;kind:'refund'|'void';revision:number;reason:string;mode:'manual_qa';confirmed:true;entries:Array<{payment_id:string;amount:number;reference?:string}>};
+export type RefundSummary={order:{id:string;shift_id:string;status:PosOrder['status'];revision:number;customer_name:string;total:number};payments:Array<{id:string;method:Method;amount:number;reference:string|null;refunded:number;refundable:number;mode?:'manual_qa'|'gateway_sandbox';payment_shift_id?:string}>;refunds:Array<{id:string;payment_id:string;method:Method;amount:number|string;operation_id:string;kind:'refund'|'void';reason:string;refund_shift_id?:string}>;paid:number;refunded:number;refundable:number;mode:'manual_qa'};
+export type RefundRequest={refund_shift_id?:string;idempotency_id:string;kind:'refund'|'void';revision:number;reason:string;mode:'manual_qa';confirmed:true;entries:Array<{payment_id:string;amount:number;reference?:string}>};
 export type PrintKind='paid_receipt'|'kitchen_ticket';
 export type PrintStatus='started'|'confirmed'|'failed'|'unknown';
 export type PrintLine={name:string;qty:number;price?:number;subtotal?:number;addons:Array<{name:string;qty:number;price?:number;subtotal?:number}>};
@@ -140,8 +141,9 @@ export const posApi={
   voidCandidates:(s:Session,page=1)=>request<{orders:VoidCandidate[];page:number;limit:number}>('/pos/void-candidates?page='+page+'&limit=20','GET',s),
   voidDetail:(s:Session,id:string)=>request<VoidDetail>('/pos/orders/'+encodeURIComponent(id)+'/voids','GET',s),
   recordVoid:(s:Session,id:string,body:VoidRequest,manager_pin:string)=>request<VoidResult>('/pos/orders/'+encodeURIComponent(id)+'/voids','POST',s,{...body,manager_pin}),
-  refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
-  refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
+  refundShifts:(s:Session,page=1)=>request<{shifts:RefundShift[];page:number;limit:number}>('/pos/refund-shifts?page='+page+'&limit=20','GET',s),
+  refundCandidates:(s:Session,page=1,target?:string)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20'+(target?'&refund_shift_id='+encodeURIComponent(target):''),'GET',s),
+  refundDetail:(s:Session,id:string,target?:string,operation?:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds'+(target?'?refund_shift_id='+encodeURIComponent(target)+(operation?'&operation_id='+encodeURIComponent(operation):''):''),'GET',s),
   refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
   printJobs:(s:Session,page=1)=>request<{jobs:PrintJob[];page:number;limit:number}>('/pos/print-jobs?page='+page+'&limit=20','GET',s),
   printDetail:(s:Session,id:string)=>request<PrintDetail>('/pos/print-jobs/'+encodeURIComponent(id),'GET',s),
