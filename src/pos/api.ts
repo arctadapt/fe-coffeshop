@@ -53,7 +53,8 @@ export type PosProduct={id:string;name:string;price:number;desc?:string;image_pa
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
 export type PosTable={id:string;label:string;occupied?:boolean;open_bill?:boolean;occupancy_revision?:number};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';table_id?:string;products:OrderItem[]};
-export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;table_history?:unknown[];merge_history?:unknown[];merged_into?:string;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
+import type {Ticket,KitchenStatus} from './kitchenModel';
+export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;kitchen_confirmed?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;table_history?:unknown[];merge_history?:unknown[];merged_into?:string;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
 export type ManualPayment={id:string;order_id:string;shift_id:string;method:Method;mode:'manual_qa'|'gateway_sandbox';amount:number|string;tendered:number|string;change_amount:number|string;reference:string|null;order_revision:number;created_at:string};
 export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa';gateway_unresolved?:boolean;gateway_attempt?:{id:string;status:QrisStatus}|null};
 export type QrisStatus='creating'|'unknown'|'pending'|'failed'|'review'|'settled'|'released';
@@ -89,6 +90,9 @@ export const posApi={
   close:(s:Session,pin:string,revision:number,reasons:Reasons)=>request<ClosedShift>('/pos/shifts/close','POST',s,{pin,revision,reasons}),
   setCashierPin:(s:Session,userId:string,pin:string)=>request<unknown>('/pos/cashiers/'+encodeURIComponent(userId)+'/pin','PUT',s,{pin}),
   setManagerPin:(s:Session,pin:string,password:string)=>request<unknown>('/pos/manager/pin','PUT',s,{pin,password}),
+  kitchenTickets:(s:Session,page=1)=>request<{tickets:Ticket[];page:number;limit:number;overdue_count:number}>('/pos/kitchen/tickets?page='+page+'&limit=30','GET',s),
+  kitchenAdvance:(s:Session,id:string,revision:number,status:KitchenStatus)=>request<Ticket>('/pos/kitchen/tickets/'+encodeURIComponent(id)+'/status','POST',s,{revision,status}),
+  kitchenConfirm:(s:Session,id:string,revision:number)=>request<{created:boolean;ticket_id?:string}>('/pos/orders/'+encodeURIComponent(id)+'/kitchen/confirm','POST',s,{revision}),
   moveTable:(s:Session,id:string,revision:number,table_id:string,table_revision:number)=>request<PosOrder>('/pos/orders/'+encodeURIComponent(id)+'/move-table','POST',s,{revision,table_id,table_revision}),
   mergeTable:(s:Session,id:string,revision:number,target_order_id:string,target_revision:number)=>request<{order:PosOrder;absorbed_order_id:string}>('/pos/orders/'+encodeURIComponent(id)+'/merge-table','POST',s,{revision,target_order_id,target_revision}),
   releaseTable:(s:Session,id:string,revision:number)=>request<PosTable>('/pos/tables/'+encodeURIComponent(id)+'/release','POST',s,{revision}),
