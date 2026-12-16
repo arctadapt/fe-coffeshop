@@ -61,3 +61,5 @@
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.pos-shell .pos-quick-card:not(:disabled):hover{border-color:var(--accent);box-shadow:0 8px 22px #3b2d2410}.pos-shell .pos-quick-card:not(:disabled):hover .product-image{transform:scale(1.055)}}
 @media(prefers-reduced-motion:reduce){.pos-shell .pos-quick-card,.pos-shell .pos-card-media .product-image{transition:none}}
+
+.pos-shell .pos-table-option.occupied{border-color:#aa8965;background:#f5eadb}
