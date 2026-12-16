@@ -77,3 +77,26 @@ test('320px viewport, reduced motion and API error state', async ({ page }) => {
   await noOverflow(page);
   expect(await page.locator('.screen').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
 });
+
+for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]) {
+  test(`responsive customer flow at ${width}x${height}`, async ({page}) => {
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await menuFixture(page);
+    await page.goto('/welcome');
+    await expect(page.getByRole('heading',{name:/Good coffee/})).toBeVisible();
+    await noOverflow(page);
+    await page.getByRole('button',{name:/Mulai/}).click();
+    await expect(page.getByRole('button',{name:'Detail Es kopi susu'})).toBeVisible();
+    await noOverflow(page);
+    await page.getByRole('button',{name:'Pilih opsi Es kopi susu'}).click();
+    const add=page.getByRole('button',{name:/Tambah ke keranjang/});
+    await expect(add).toBeEnabled();
+    await noOverflow(page);
+    await add.click();
+    await page.getByRole('navigation',{name:'Navigasi utama'}).getByRole('button',{name:/Keranjang/}).click();
+    await expect(page.getByRole('heading',{name:'Es kopi susu'})).toBeVisible();
+    await noOverflow(page);
+    await expect(page.getByRole('button',{name:'Checkout simulasi'})).toBeEnabled();
+  });
+}
