@@ -63,3 +63,29 @@
 @media(prefers-reduced-motion:reduce){.pos-shell .pos-quick-card,.pos-shell .pos-card-media .product-image{transition:none}}
 
 .pos-shell .pos-table-option.occupied{border-color:#aa8965;background:#f5eadb}
+
+/* Shared cashier customization sheet, using the customer option controls. */
+.pos-custom-dialog{width:min(520px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--background);color:var(--text);box-shadow:0 16px 70px #21160e35;overflow:hidden}
+.pos-custom-dialog[open]{display:flex;flex-direction:column}
+.pos-custom-dialog::backdrop{background:#20180e66}
+.pos-custom-header,.pos-custom-footer{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;background:var(--surface)}
+.pos-custom-header{border-bottom:1px solid var(--line)}.pos-custom-header h2{font-size:23px;line-height:1.3;margin-top:4px}
+.pos-custom-header .icon-button{flex:none}
+.pos-custom-body{padding:20px;display:grid;gap:20px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pos-custom-product{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:14px}
+.pos-custom-product>div{display:grid;gap:4px}
+.pos-custom-dialog .option-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
+.pos-custom-dialog .option>span{flex-wrap:wrap;gap:5px;min-height:46px;border:1px solid var(--line);border-radius:10px}
+.pos-custom-dialog .option small{font-size:11px;opacity:.85}
+.pos-custom-footer{border-top:1px solid var(--line)}.pos-custom-footer>div{display:grid;gap:2px;flex:none}.pos-custom-footer strong{font-size:20px}
+.pos-custom-footer .primary{width:auto;flex:1;border-radius:12px;min-height:48px}
+.pos-line-options{display:flex;align-items:start;justify-content:space-between;gap:8px;color:var(--secondary)}
+.pos-line-options small{font-size:12px;line-height:1.4}.pos-line-options button{font-size:11px;color:var(--accent);text-decoration:underline;flex:none;padding:0 2px}
+.pos-document-options{display:block;color:#655b50;font-size:11px;margin-top:3px}
+@media(max-width:480px){.pos-custom-dialog{margin:auto 0 0;width:100%;max-height:calc(100dvh - 12px);border-radius:20px 20px 0 0}.pos-custom-header,.pos-custom-footer{padding:14px}.pos-custom-body{padding:16px}.pos-custom-footer{padding-bottom:calc(14px + var(--safe-bottom))}}
+@media(prefers-reduced-motion:no-preference){.pos-custom-dialog[open]{animation:pos-custom-in 220ms var(--ease) both}@keyframes pos-custom-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+/* Avoid permanent transformed layers and excessive weights on sidebar text. */
+.pos-shell .pos-sidebar{animation:none;transform:none;filter:none;backdrop-filter:none;will-change:auto}
+.pos-shell .pos-sidebar .demo-nav,.pos-shell .pos-sidebar .secondary{font-family:var(--font);font-weight:400;font-size:13px;line-height:1.45;letter-spacing:0;text-shadow:none;filter:none;transform:none;animation:none}
+.pos-shell .pos-sidebar .demo-nav.active{font-weight:500}
+.pos-shell .pos-sidebar .demo-nav>span:first-of-type{min-width:0;overflow-wrap:anywhere}

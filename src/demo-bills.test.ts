@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {confirmBill,recordPayment,remainingOf,expectedFor,handover,occupied} from './pos/demoBills.ts';
+import {confirmBill,recordPayment,remainingOf,expectedFor,handover,occupied,mergeItem,itemKey,totalOf} from './pos/demoBills.ts';
 test('open bill reserves table, supports revisions and preserves payments across shifts',()=>{
  const item={id:'latte',name:'Latte',price:25000,qty:1};
  let bills=confirmBill([], [item],'Meja 01',1);
@@ -15,4 +15,13 @@ test('open bill reserves table, supports revisions and preserves payments across
  assert.equal(remainingOf(bills[0]),0);assert.equal(occupied(bills,'Meja 01'),undefined);
  assert.equal(expectedFor(bills,1,200000).Tunai,210000);
  assert.equal(expectedFor(bills,2,200000).Tunai,240000);
+});
+
+test('variants merge only with identical options and retain surcharges',()=>{
+ const base={id:'latte',name:'Caffe Latte',qty:1,price:26000};
+ const regular={...base,options:[{id:'normal',type:'sugar',name:'Normal',price:0}]};
+ const less={...base,price:31000,options:[{id:'less',type:'sugar',name:'Less sugar',price:0},{id:'large',type:'size',name:'Large',price:5000}]};
+ let items=mergeItem([],regular);items=mergeItem(items,less);items=mergeItem(items,less);
+ assert.equal(items.length,2);assert.notEqual(itemKey(regular),itemKey(less));assert.equal(items[1].qty,2);assert.equal(totalOf(items),88000);
+ const bills=confirmBill([],items,'Meja 01',1);assert.equal(bills[0].items[1].options?.[0].name,'Less sugar');
 });

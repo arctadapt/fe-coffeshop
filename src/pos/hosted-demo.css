@@ -127,3 +127,5 @@
 @media(max-width:900px),(max-height:649px){
  .hosted-pos .hosted-catalog-scroll{max-height:clamp(240px,48dvh,520px)}
 }
+
+.hosted-pos .pos-sidebar .demo-nav,.hosted-pos .pos-sidebar .hosted-side-links .secondary{font-size:13px;font-weight:400;line-height:1.45}.hosted-pos .pos-sidebar .demo-nav.active{font-weight:500}.hosted-pos .hosted-shift-chip strong{font-weight:500}
