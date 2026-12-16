@@ -65,7 +65,7 @@ export type ManualPayment={id:string;order_id:string;shift_id:string;method:Meth
 export type PaymentSummary={order:PosOrder;payments:ManualPayment[];total:number;paid:number;refunded?:number;net_paid?:number;remaining:number;mode:'manual_qa';gateway_unresolved?:boolean;gateway_attempt?:{id:string;status:QrisStatus}|null};
 export type QrisStatus='creating'|'unknown'|'pending'|'failed'|'review'|'settled'|'released';
 export type GatewayEvidence={last_verified_at?:string|null;last_remote_status?:string|null;review_reason?:string|null};
-export type QrisAttempt=GatewayEvidence&{id:string;order_id:string;amount:number;status:QrisStatus;qr_url:string|null;payment_id:string|null;released_at?:string|null;mode:'gateway_sandbox'};
+export type QrisAttempt=GatewayEvidence&{late_settlement_eligible?:boolean;id:string;order_id:string;amount:number;status:QrisStatus;qr_url:string|null;payment_id:string|null;released_at?:string|null;mode:'gateway_sandbox'};
 export type QrisCandidate=GatewayEvidence&{id:string;order_id:string;shift_id:string;status:QrisStatus;amount:string|number;created_at:string;released_at?:string|null;shift_status:string;customer_name:string};
 export type QrisRequest={idempotency_id:string;revision:number};
 export type PaymentRequest={idempotency_id:string;revision:number;method:Method;mode:'manual_qa';confirmed:true;tendered:number;reference?:string;channel_id?:string};
@@ -129,6 +129,7 @@ export const posApi={
   gatewayCandidates:(s:Session,page=1)=>request<{attempts:QrisCandidate[];page:number;limit:number}>('/pos/gateway/qris/reconciliation?page='+page+'&limit=20','GET',s),
   gatewayCheck:(s:Session,id:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/check','POST',s),
   gatewayRelease:(s:Session,id:string,reason:string,manager_pin:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/release','POST',s,{reason,manager_pin,confirmed:true}),
+  gatewayAcceptLate:(s:Session,id:string,reason:string,manager_pin:string)=>request<QrisAttempt>('/pos/gateway/qris/'+encodeURIComponent(id)+'/accept-late-settlement','POST',s,{reason,manager_pin,confirmed:true}),
   refundCandidates:(s:Session,page=1)=>request<{orders:RefundCandidate[];page:number;limit:number}>('/pos/refund-candidates?page='+page+'&limit=20','GET',s),
   refundDetail:(s:Session,id:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','GET',s),
   refund:(s:Session,id:string,body:RefundRequest,manager_pin:string)=>request<RefundSummary>('/pos/orders/'+encodeURIComponent(id)+'/refunds','POST',s,{...body,manager_pin}),
