@@ -172,3 +172,23 @@ test('menu waits for best sellers and keeps the catalog on menu/cart navigation'
   expect(bestSellerRequests).toBe(initial);
   expect(requests).toEqual([]);
 });
+
+test('scoped demo QR keeps the curated menu when switching pages',async({page})=>{
+ await menuFixture(page);
+ const scope='1234567890abcdef1234567890abcdef';
+ const scopes:string[]=[];
+ await page.route('**/v1/menu/best-sellers*',async route=>{
+  scopes.push(new URL(route.request().url()).searchParams.get('scope')||'');
+  return route.fulfill({json:{data:[croissant]}});
+ });
+ await page.goto('/demo/table/01?demo='+scope);
+ const section=page.getByRole('region',{name:'Daftar produk Best Seller'});
+ await expect(section.getByRole('button',{name:'Detail Butter croissant'})).toBeVisible();
+ await expect(page).toHaveURL(new RegExp('demo='+scope));
+ const nav=page.getByRole('navigation',{name:'Navigasi utama'});
+ await nav.getByRole('button',{name:/Keranjang/}).click();
+ await nav.getByRole('button',{name:'Menu',exact:true}).click();
+ await expect(section.getByRole('button',{name:'Detail Butter croissant'})).toBeVisible();
+ expect(scopes.length).toBeGreaterThan(0);
+ expect(scopes.every(s=>s===scope)).toBe(true);
+});
