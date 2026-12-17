@@ -54,7 +54,7 @@ export function saveSession(s:Session|null){
 export function posProductImage(path?:string|null):string|null{if(!path)return null;try{const url=new URL(path,new URL(base).origin);return ['http:','https:'].includes(url.protocol)?url.href:null;}catch{return null;}}
 export type PosProduct={id:string;name:string;price:number;desc?:string;image_path?:string|null;category:{id:string;name:string};addons:Array<{id:string;name:string;price:number;type:string}>};
 export type OrderItem={id:string;qty:number;addons:Array<{id:string;qty:number}>};
-export type PosTable={id:string;label:string;occupied?:boolean;open_bill?:boolean;occupancy_revision?:number};
+export type PosTable={id:string;label:string;qr_token?:string;occupied?:boolean;open_bill?:boolean;occupancy_revision?:number};
 export type OrderBody={customer_name:string;order_type:'dine_in'|'takeaway';table_id?:string;products:OrderItem[]};
 import type {Ticket,KitchenStatus} from './kitchenModel';
 export type PosOrder={id:string;shift_id:string;status:'pending'|'cancelled'|'paid'|'voided';revision:number;payment_received?:number;gateway_unresolved?:boolean;kitchen_confirmed?:boolean;customer_name:string;order_type:OrderBody['order_type'];snapshot:{table?:PosTable;table_history?:unknown[];merge_history?:unknown[];merged_into?:string;products:Array<Omit<OrderItem,'addons'>&{name:string;price:number;subtotal:number;addons:Array<{id:string;name:string;qty:number;price:number;subtotal:number}>}>;subtotal:number;total_tax:number;total:number};created_at:string};
