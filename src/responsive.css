@@ -69,3 +69,13 @@
 .app-shell:not(.welcome-shell) .checkout-review .primary,.app-shell:not(.welcome-shell) .checkout-review .secondary{min-height:44px}
 @media(min-width:1024px){.app-shell:not(.welcome-shell)>.checkout-review{max-width:1120px;padding-bottom:56px}.app-shell:not(.welcome-shell) .table-context{min-height:48px}}
 @media(max-width:390px){.app-shell:not(.welcome-shell) .cart-line{grid-template-columns:56px minmax(0,1fr)}.app-shell:not(.welcome-shell) .line-controls{grid-column:2;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;width:100%}.app-shell:not(.welcome-shell) .tab-bar button{font-size:11px;gap:3px}.app-shell:not(.welcome-shell) .tab-bar{padding-inline:6px}}
+
+/* Two customer destinations only. */
+.app-shell:not(.welcome-shell)>.tab-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.customer-best-sellers{display:grid;gap:14px;margin:8px 0 28px;padding:clamp(12px,2vw,20px);border:1px solid var(--line);border-radius:var(--card-radius);background:var(--raised)}
+.customer-best-sellers header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.customer-best-sellers h2{font-size:clamp(22px,3vw,30px);margin:4px 0;font-weight:500}
+.best-seller-kicker{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:10px;font-weight:600;letter-spacing:.12em}
+.customer-best-sellers .muted{font-size:13px}
+.customer-all-menu-heading{font-size:19px;font-weight:500;margin:0 0 14px}
+@media(max-width:390px){.customer-best-sellers{padding:9px}.customer-best-sellers .product-grid{gap:8px}}
