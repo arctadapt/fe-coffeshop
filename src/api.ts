@@ -27,7 +27,7 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
         throw new Error('Menu belum dikonfigurasi. Isi VITE_MERCHANT_ID terlebih dahulu.');
     let response: Response;
     try {
-        const menuBase = import.meta.env.VITE_MENU_PROXY === '1' ? '/v1/menu' : `${base}/menu`;
+        const menuBase = import.meta.env.VITE_MENU_PROXY === '1' && import.meta.env.VITE_CUSTOMER_SANDBOX_DIRECT_API !== '1' ? '/v1/menu' : `${base}/menu`;
         response = await fetch(`${menuBase}${path}`, { headers: { 'x-merchant-id': merchant }, signal, cache: 'no-store' });
     }
     catch (error) {
