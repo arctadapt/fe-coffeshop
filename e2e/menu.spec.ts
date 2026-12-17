@@ -221,3 +221,44 @@ test('demo POS saves best sellers without a manually entered code and creates a 
  const value=await page.getByRole('dialog').getByLabel('Tautan menu').inputValue();
  expect(new URL(value).searchParams.get('demo')).toBe(savedScope);
 });
+
+
+for(const width of [390,1440]){
+ test('bestseller editor keeps catalog position when selecting multiple products at '+width,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await menuFixture(page);
+  const catalog=Array.from({length:18},(_,i)=>({...croissant,id:'product-'+i,name:'Menu '+String(i+1).padStart(2,'0')}));
+  await page.route('**/v1/menu/products?*',route=>route.fulfill({json:{data:catalog}}));
+  await page.route('**/v1/menu/best-sellers*',route=>route.fulfill({json:{data:[]}}));
+  await page.goto('/pos/demo');
+  await page.getByRole('button',{name:'Buka shift demo'}).click();
+  await page.getByRole('navigation',{name:'Navigasi kasir'}).getByRole('button',{name:'Kelola Best Seller'}).click();
+  const editor=page.locator('.bestseller-manager');
+  const region=editor.getByRole('region',{name:'Daftar katalog'});
+  const product=(i:number)=>region.getByRole('button',{name:new RegExp('Menu '+String(i).padStart(2,'0'))});
+  await expect(product(1)).toBeVisible();
+  const box=await region.boundingBox();
+  expect(box).not.toBeNull();
+  for(let i=1;i<=8;i++){
+   await product(i).scrollIntoViewIfNeeded();
+   const previous=await region.evaluate(el=>el.scrollTop);
+   await product(i).click();
+   await expect(product(i)).toHaveAttribute('aria-pressed','true');
+   expect(await region.evaluate(el=>el.scrollTop)).toBe(previous);
+   const next=await region.boundingBox();
+   expect(Math.abs(next!.y-box!.y)).toBeLessThan(2);
+   expect(Math.abs(next!.height-box!.height)).toBeLessThan(2);
+  }
+  await expect(product(9)).toBeDisabled();
+  if(width===390)await editor.getByRole('button',{name:/Pilihan 8\/8/}).click();
+  const selected=editor.getByRole('region',{name:'Daftar pilihan Best Seller'});
+  await expect(selected.locator('.bestseller-order')).toHaveCount(8);
+  await selected.getByRole('button',{name:'Hapus Menu 08'}).click();
+  await expect(selected.locator('.bestseller-order')).toHaveCount(7);
+  if(width===390)await editor.getByRole('button',{name:/Katalog 18/}).click();
+  await expect(product(9)).toBeEnabled();
+  await expect(editor.getByRole('button',{name:'Simpan Best Seller'})).toBeEnabled();
+  await noOverflow(page);
+ });
+}
