@@ -1,6 +1,6 @@
 import type { Addon, Category, Product, CartLine, Receipt } from './types';
 import { totals, validMoney } from './cart';
-import { readMenuConfig } from './config';
+import { readMenuConfig, customerMenuBase } from './config';
 import { demoPhoto } from './demo-photos';
 const { base, merchant, shopName, mockOrder, estimatedTax } = readMenuConfig(import.meta.env);
 export { merchant, shopName, mockOrder, estimatedTax };
@@ -27,7 +27,7 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
         throw new Error('Menu belum dikonfigurasi. Isi VITE_MERCHANT_ID terlebih dahulu.');
     let response: Response;
     try {
-        const menuBase = import.meta.env.VITE_MENU_PROXY === '1' && import.meta.env.VITE_CUSTOMER_SANDBOX_DIRECT_API !== '1' ? '/v1/menu' : `${base}/menu`;
+        const menuBase = customerMenuBase(import.meta.env);
         response = await fetch(`${menuBase}${path}`, { headers: { 'x-merchant-id': merchant }, signal, cache: 'no-store' });
     }
     catch (error) {
@@ -48,7 +48,7 @@ export const api = {
         const row = record(await request('/tables/' + encodeURIComponent(token), signal));
         return { label: str(row.label), orderingEnabled: row.ordering_enabled === true };
     },
-    async bestSellers(signal?: AbortSignal) { return list(await request('/best-sellers', signal), product); },
+    async bestSellers(signal?: AbortSignal, scope?: string) { return list(await request('/best-sellers'+(scope?'?scope='+encodeURIComponent(scope):''), signal), product); },
     async categories(signal?: AbortSignal) { return list(await request('/categories', signal), category); },
     async products(page = 1, signal?: AbortSignal) { return list(await request(`/products?page=${page}&limit=50`, signal), product); },
     async detail(id: string, signal?: AbortSignal) { return product(await request(`/products/${encodeURIComponent(id)}`, signal)); },
