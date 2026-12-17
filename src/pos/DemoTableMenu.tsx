@@ -1,6 +1,7 @@
-import {Navigate,useParams} from 'react-router';
+import {Navigate,useParams,useLocation} from 'react-router';
 import {Coffee,RefreshCw} from 'lucide-react';
 import {useResource} from '../hooks';
+import {demoScope} from '../demo-menu-session';
 import { readMenuConfig, customerMenuBase } from '../config';
 
 const {merchant}=readMenuConfig(import.meta.env);
@@ -16,7 +17,8 @@ async function resolveDemo(number:string,signal:AbortSignal){
 }
 export default function DemoTableMenu(){
  const {number=''}=useParams();
+ const scope=demoScope(useLocation().search);
  const table=useResource(signal=>resolveDemo(number,signal),number);
- if(table.data)return <Navigate to={'/table/'+encodeURIComponent(table.data)} replace/>;
+ if(table.data)return <Navigate to={'/table/'+encodeURIComponent(table.data)+(scope?'?demo='+scope:'')} replace/>;
  return <main className="app-shell table-entry customer-entry"><Coffee size={34}/><h1>{table.loading?'Menyiapkan menu…':'Menu belum tersedia'}</h1><p className="muted">{table.loading?'Memverifikasi QR meja '+number:table.error||'Silakan scan ulang QR meja.'}</p>{!table.loading&&<button type="button" className="primary" onClick={table.retry}><RefreshCw size={18}/> Coba lagi</button>}</main>;
 }
