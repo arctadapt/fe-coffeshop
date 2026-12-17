@@ -1,10 +1,10 @@
 import {Navigate,useParams} from 'react-router';
 import {Coffee,RefreshCw} from 'lucide-react';
 import {useResource} from '../hooks';
-import {readMenuConfig} from '../config';
+import { readMenuConfig, customerMenuBase } from '../config';
 
-const {base,merchant}=readMenuConfig(import.meta.env);
-const menuBase=import.meta.env.VITE_MENU_PROXY==='1'&&import.meta.env.VITE_CUSTOMER_SANDBOX_DIRECT_API!=='1'?'/v1/menu':base+'/menu';
+const {merchant}=readMenuConfig(import.meta.env);
+const menuBase=customerMenuBase(import.meta.env);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function resolveDemo(number:string,signal:AbortSignal){
  if(!/^0[1-8]$/.test(number)||!merchant)throw new Error('Kode meja tidak valid.');
