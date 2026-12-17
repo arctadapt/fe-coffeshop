@@ -1,7 +1,7 @@
 import { readMenuConfig } from './config';
 import type { CartLine } from './types';
 const { base, merchant } = readMenuConfig(import.meta.env);
-const menuBase = import.meta.env.VITE_MENU_PROXY === '1' ? '/v1/menu' : base+'/menu';
+const menuBase = import.meta.env.VITE_MENU_PROXY === '1' && import.meta.env.VITE_CUSTOMER_SANDBOX_DIRECT_API !== '1' ? '/v1/menu' : base+'/menu';
 type QuoteLine = {name: string; qty: number; options: string[]; line_total: number};
 type QuoteTax = {name: string; percentage: number; amount: number};
 export type TableQuote = {table_label: string; currency: 'IDR'; lines: QuoteLine[]; subtotal: number; taxes: QuoteTax[]; total_tax: number; total: number; payment_available: boolean; quoted_at: string};
