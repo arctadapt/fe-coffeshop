@@ -23,15 +23,14 @@ export function Onboarding({products,start}:{products:Product[];start:()=>void})
     <header className="coffee-nav">
       <div className="coffee-lockup"><span className="coffee-mark" aria-hidden="true"><Coffee/></span><span>{shopName}<small>COFFEE & GOOD COMPANY</small></span></div>
       <a className="coffee-nav-link" href="#cara-pesan">Cara pesan <ArrowDown aria-hidden="true"/></a>
-      <span className="coffee-edition"><span/> DIGITAL MENU</span>
+      <span className="coffee-edition"><span/> COFFEE SHOP POS</span>
     </header>
     <section className="coffee-hero" aria-labelledby="coffee-title">
       <div className="coffee-hero-copy">
         <div className="coffee-eyebrow"><span/> YOUR DAILY COFFEE RITUAL</div>
         <h1 id="coffee-title">Good coffee.<br/><em>Better days.</em></h1>
         <p>Awali harimu dengan sesuatu yang kamu suka. Temukan minuman favorit dan racik setiap tegukan sesuai seleramu.</p>
-        <button className="coffee-cta" onClick={start}>Mulai <span>Jelajahi menu <ArrowRight aria-hidden="true"/></span></button>
-        <a className="coffee-pos-link" href="/pos">Akses kasir POS <ArrowRight aria-hidden="true"/></a>
+        <button className="coffee-cta" onClick={start}>Mulai <span>Buka POS <ArrowRight aria-hidden="true"/></span></button>
         <div className="coffee-hero-note"><span>01 — THE MENU</span><span>Espresso · Milk coffee · Non coffee</span></div>
       </div>
       <figure className="coffee-hero-image">
@@ -49,9 +48,8 @@ export function Onboarding({products,start}:{products:Product[];start:()=>void})
       <span className="coffee-overline">03 / SIMPLE BY DESIGN</span>
       <h2 id="coffee-how-title">Your cup, <em>your way.</em></h2>
       <div className="coffee-steps">{steps.map(({icon:Icon,number,title,description})=><article key={number}><div className="coffee-step-top"><Icon aria-hidden="true"/><span>{number}</span></div><h3>{title}</h3><p>{description}</p></article>)}</div>
-      <div className="coffee-qr-note"><ScanLine aria-hidden="true"/><p>Sedang di kedai? Gunakan QR pada meja untuk membuka alur pemesanan meja yang sesuai.</p></div>
-      <button className="coffee-secondary-cta" onClick={start}>Buka menu <ArrowRight aria-hidden="true"/></button>
+      <div className="coffee-qr-note"><ScanLine aria-hidden="true"/><p>Pelanggan: scan QR di meja untuk membuka menu dan membayar melalui QRIS.</p></div>
     </section>
-    <footer className="coffee-footer"><span>{shopName} / DIGITAL MENU</span><span>Enjoy the little things.</span></footer>
+    <footer className="coffee-footer"><span>{shopName} / POINT OF SALE</span><span>Enjoy the little things.</span></footer>
   </main>;
 }
