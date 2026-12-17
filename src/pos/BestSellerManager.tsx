@@ -38,7 +38,7 @@ export default function BestSellerManager({token,back}:{token?:string;back?:()=>
  <label>Cari produk<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nama menu"/></label>
  <div className="bestseller-catalog">{visible.map(p=><button type="button" className={'bestseller-product'+(selected.includes(p.id)?' selected':'')} key={p.id} disabled={busy||(!selected.includes(p.id)&&selected.length>=8)} aria-pressed={selected.includes(p.id)} onClick={()=>toggle(p.id)}><ProductImage src={p.image_path} alt={p.name}/><div><strong>{p.name}</strong><Price value={p.price} animate={false}/></div><span className="bestseller-check">{selected.includes(p.id)?<Check size={16}/>:<Star size={16}/>}</span></button>)}</div>
  {more&&<button className="secondary" disabled={busy} onClick={()=>void loadMore()}>Muat produk lain</button>}
- <div className="bestseller-save"><button className="primary" disabled={busy||loading||!ready||!(token||secret.trim())} onClick={()=>void save()}>{busy?'Memproses…':'Simpan Best Seller'}</button></div></>}
+ <div className="bestseller-save"><button className="primary" disabled={busy||loading||!ready} onClick={()=>void save()}>{busy?'Memproses…':'Simpan Best Seller'}</button></div></>}
  {error&&<><p role="alert" className="error">{error}</p>{!products.length&&<button className="secondary" onClick={()=>setRetry(n=>n+1)}>Coba lagi</button>}</>}{notice&&<p role="status" className="bestseller-notice">{notice}</p>}
  </section>;
 }
