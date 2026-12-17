@@ -17,6 +17,7 @@ import { Onboarding } from './screens/Onboarding';
 import PosWorkspace from './pos/PosWorkspace';
 import PortfolioDemo from './pos/PortfolioDemo';
 import HostedPosDemo from './pos/HostedPosDemo';
+import DemoTableMenu from './pos/DemoTableMenu';
 function DetailRoute(props:Omit<Parameters<typeof Detail>[0],'id'|'initial'|'favorite'|'toggle'>&{products:Product[];favorites:string[];toggle:(p:Product)=>void}) { const {id=''}=useParams();const location=useLocation();const initial=props.products.find(p=>p.id===id)||(location.state as {product?:Product}|null)?.product;return <Detail key={id} id={id} initial={initial?.id===id?initial:undefined} favorite={props.favorites.includes(id)} toggle={props.toggle} add={props.add} back={props.back}/>; }
 function Workspace({token,table}:{token:string;table:VerifiedTable}){
   const location=useLocation(), navigate=useNavigate();const path=location.pathname;
@@ -47,5 +48,5 @@ function CustomerRoutes() {
   if (location.pathname === '/' || location.pathname === '/welcome') return <Landing/>;
   return <main className="app-shell table-entry"><h1>Scan QR meja</h1><State message="Menu pelanggan hanya tersedia melalui QR pada meja. Silakan scan QR atau hubungi petugas."/></main>;
 }
-export default function App(){return <BrowserRouter><Routes><Route path="/demo" element={<PortfolioDemo/>}/><Route path="/pos/demo" element={<HostedPosDemo/>}/><Route path="/pos/*" element={<PosWorkspace/>}/><Route path="/table/:token" element={<TableLink/>}/><Route path="*" element={<CustomerRoutes/>}/></Routes></BrowserRouter>;}
+export default function App(){return <BrowserRouter><Routes><Route path="/demo" element={<PortfolioDemo/>}/><Route path="/demo/table/:number" element={<DemoTableMenu/>}/><Route path="/pos/demo" element={<HostedPosDemo/>}/><Route path="/pos/*" element={<PosWorkspace/>}/><Route path="/table/:token" element={<TableLink/>}/><Route path="*" element={<CustomerRoutes/>}/></Routes></BrowserRouter>;}
 
