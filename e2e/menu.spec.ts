@@ -65,6 +65,8 @@ test('QR table menu, curated best sellers, persisted cart and sandbox checkout',
   await page.goto('/demo/table/01');
   await expect(page.getByRole('button', { name: 'Detail Es kopi susu' })).toBeVisible();
   await expect(page.getByRole('heading',{name:'Best Seller'})).toBeVisible();
+  await expect(page.locator('.menu-brand')).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'Daftar produk Best Seller'}).getByRole('button',{name:'Detail Es kopi susu'})).toBeVisible();
   await capture(page, info.outputPath('02-menu.png'));
   await page.getByRole('button', { name: 'Coffee', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Detail Butter croissant' })).toHaveCount(0);
