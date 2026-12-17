@@ -23,8 +23,14 @@ function Workspace({token,table}:{token:string;table:VerifiedTable}){
   const tableSearch='?table='+encodeURIComponent(token);
   const cartKey='cart:table:'+token;
   const [cart,dispatch]=useReducer(cartReducer,cartKey,loadCart);
-  const catalog=useResource(async signal=>{const [products,categories]=await Promise.all([api.products(1,signal),api.categories(signal)]);return {products,categories};},'menu');
-  const bestSellers=useResource(signal=>api.bestSellers(signal),'best-sellers:'+path);
+  // Load the full menu together once per verified table session.
+  // Route changes must not clear the featured products or refetch the catalog.
+  const catalog=useResource(async signal=>{
+    const [products,categories,bestSellers]=await Promise.all([
+      api.products(1,signal),api.categories(signal),api.bestSellers(signal)
+    ]);
+    return {products,categories,bestSellers};
+  },'menu:'+token);
   const [extra,setExtra]=useState<Product[]>([]),[page,setPage]=useState(1),[hasMore,setHasMore]=useState(false),[moreBusy,setMoreBusy]=useState(false),[moreError,setMoreError]=useState('');
   useEffect(()=>{setExtra([]);setPage(1);setHasMore((catalog.data?.products.length||0)===50);setMoreError('');},[catalog.data]);
   useEffect(()=>{write(cartKey,cart);},[cart,cartKey]);
@@ -33,7 +39,7 @@ function Workspace({token,table}:{token:string;table:VerifiedTable}){
   function go(next:string,product?:Product){if(path===next)return;transition(()=>{navigate(next+tableSearch,{state:product?{product}:undefined});window.scrollTo(0,0);});}
   function open(p:Product){go(`/product/${encodeURIComponent(p.id)}`,p);}
   function add(p:Product,options:Addon[]=[]){dispatch({type:'add',product:p,options});}
-  return <div className={`app-shell ${path.startsWith('/product/')?'detail-shell':''}`}>{<aside className="table-context" aria-label="Meja terverifikasi"><span>Pesan dari meja</span><strong>{table.label}</strong></aside>}<Routes><Route path="/menu" element={<Menu bestSellers={bestSellers.data||[]} products={products} categories={catalog.data?.categories||[]} home={()=>go('/menu')} loading={catalog.loading} error={catalog.error} retry={catalog.retry} open={open} add={add} more={()=>void more()} hasMore={hasMore} moreBusy={moreBusy} moreError={moreError}/>}/><Route path="/product/:id" element={<DetailRoute products={[...products,...(bestSellers.data||[])]} add={add} back={()=>go('/menu')}/>}/><Route path="/cart" element={<Cart tableLabel={table.label} lines={cart} quantity={(key,delta)=>dispatch({type:'quantity',key,delta})} clear={()=>dispatch({type:'clear'})} back={()=>go('/menu')}/>}/><Route path="*" element={<Navigate to={"/menu"+tableSearch} replace/>}/></Routes>{<TabBar path={path} count={cart.reduce((n,line)=>n+line.qty,0)} go={go}/>}</div>;
+  return <div className={`app-shell ${path.startsWith('/product/')?'detail-shell':''}`}>{<aside className="table-context" aria-label="Meja terverifikasi"><span>Pesan dari meja</span><strong>{table.label}</strong></aside>}<Routes><Route path="/menu" element={<Menu bestSellers={catalog.data?.bestSellers||[]} products={products} categories={catalog.data?.categories||[]} home={()=>go('/menu')} loading={catalog.loading} error={catalog.error} retry={catalog.retry} open={open} add={add} more={()=>void more()} hasMore={hasMore} moreBusy={moreBusy} moreError={moreError}/>}/><Route path="/product/:id" element={<DetailRoute products={[...products,...(catalog.data?.bestSellers||[])]} add={add} back={()=>go('/menu')}/>}/><Route path="/cart" element={<Cart tableLabel={table.label} lines={cart} quantity={(key,delta)=>dispatch({type:'quantity',key,delta})} clear={()=>dispatch({type:'clear'})} back={()=>go('/menu')}/>}/><Route path="*" element={<Navigate to={"/menu"+tableSearch} replace/>}/></Routes>{<TabBar path={path} count={cart.reduce((n,line)=>n+line.qty,0)} go={go}/>}</div>;
 }
 function Landing() {
   const navigate = useNavigate();
