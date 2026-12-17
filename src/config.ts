@@ -22,3 +22,9 @@ export function readMenuConfig(env: Settings, hosted = false) {
     mockOrder: env.VITE_MOCK_ORDER === '1', estimatedTax,
   };
 }
+
+export function customerMenuBase(env:Settings){
+ const {base}=readMenuConfig(env);
+ if(env.VITE_MENU_PROXY==='1')return env.VITE_CUSTOMER_SANDBOX_DIRECT_API==='1'?'/sandbox-api/v1/menu':'/v1/menu';
+ return base+'/menu';
+}
