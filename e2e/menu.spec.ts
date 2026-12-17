@@ -41,7 +41,7 @@ async function menuFixture(page: Page, fail = false) {
     }
     if(payment&&path.endsWith('/qris/'+payment.id))return route.fulfill({json:{data:{...payment,status:'settled',mode:'customer_gateway_sandbox',payment_method:'qris',qr_url:null}}});
     if (fail) return route.fulfill({ status: 503, json: { message: 'Fixture unavailable' } });
-    const data = path.endsWith('/categories') ? [coffee, pastry]
+    const data = path.endsWith('/best-sellers') ? [latte] : path.endsWith('/categories') ? [coffee, pastry]
       : path.endsWith('/products') ? [latte, croissant]
       : path.endsWith('/latte') ? latte : null;
     return route.fulfill({ status: data ? 200 : 404, json: { status: data ? 200 : 404, message: 'Fixture only', data, errors: [] } });
@@ -55,7 +55,7 @@ async function capture(page: Page, path: string) {
   await page.screenshot({ path, fullPage: true, animations: 'disabled' });
 }
 
-test('QR table menu, addon choices, favorites, persisted cart and sandbox checkout', async ({ page }, info) => {
+test('QR table menu, curated best sellers, persisted cart and sandbox checkout', async ({ page }, info) => {
   await menuFixture(page);
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Mulai/ })).toBeVisible();
@@ -64,6 +64,7 @@ test('QR table menu, addon choices, favorites, persisted cart and sandbox checko
   await expect(page).toHaveURL(/\/pos/);
   await page.goto('/demo/table/01');
   await expect(page.getByRole('button', { name: 'Detail Es kopi susu' })).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Best Seller'})).toBeVisible();
   await capture(page, info.outputPath('02-menu.png'));
   await page.getByRole('button', { name: 'Coffee', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Detail Butter croissant' })).toHaveCount(0);
@@ -73,8 +74,8 @@ test('QR table menu, addon choices, favorites, persisted cart and sandbox checko
   const oat = page.getByRole('radio', { name: 'Oat milk' });
   await oat.focus(); await oat.press('Space'); await expect(oat).toBeChecked();
   await expect(add).toContainText(/29[.\s]?000/);
-  await page.getByRole('button', { name: 'Simpan ke favorit' }).click();
-  await expect(page.getByRole('button', { name: 'Hapus dari favorit' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /favorit/i })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name:'Navigasi utama' }).getByRole('button')).toHaveCount(2);
   await capture(page, info.outputPath('03-detail.png'));
   await add.click();
   await expect(page.getByRole('button', { name: 'Detail Es kopi susu' })).toBeVisible();
