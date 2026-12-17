@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+const TABLE = '22222222-2222-4222-8222-222222222222';
 const MERCHANT = '11111111-1111-4111-8111-111111111111';
 const coffee = { id: 'coffee', name: 'Coffee', image_path: null };
 const pastry = { id: 'pastry', name: 'Pastry', image_path: null };
@@ -15,10 +16,30 @@ const latte = {
 };
 const croissant = { id: 'croissant', name: 'Butter croissant', price: 18000, desc: null, image_path: null, category_id: pastry.id, category: pastry, addons: [] };
 async function menuFixture(page: Page, fail = false) {
+  let payment: {id:string;amount:number}|null=null;
   await page.route('**/v1/menu/**', async route => {
     expect(route.request().headers()['x-merchant-id']).toBe(MERCHANT);
     expect(route.request().headers().authorization).toBeUndefined();
     const path = new URL(route.request().url()).pathname;
+    if(path.endsWith('/demo/tables/01'))return route.fulfill({json:{data:{token:TABLE}}});
+    if(path.endsWith('/tables/'+TABLE))return route.fulfill({json:{data:{label:'Meja 01',ordering_enabled:true}}});
+    if(path.endsWith('/quote')){
+      const body=route.request().postDataJSON();
+      const lines=body.lines.map((line:{product_id:string;qty:number;addon_ids:string[]})=>{
+        const p=line.product_id===latte.id?latte:croissant;
+        const addons=p.addons.filter(a=>line.addon_ids.includes(a.id));
+        return {name:p.name,qty:line.qty,options:addons.map(a=>a.name),line_total:(p.price+addons.reduce((n,a)=>n+a.price,0))*line.qty};
+      });
+      const subtotal=lines.reduce((n:number,l:{line_total:number})=>n+l.line_total,0);
+      return route.fulfill({json:{data:{table_label:'Meja 01',currency:'IDR',lines,subtotal,taxes:[],total_tax:0,total:subtotal,payment_available:true,quoted_at:new Date().toISOString()}}});
+    }
+    if(path.endsWith('/qris')){
+      const body=route.request().postDataJSON();
+      expect(body.payment_method).toBe('qris');
+      payment={id:body.idempotency_id,amount:body.expected_total};
+      return route.fulfill({json:{data:{...payment,status:'pending',mode:'customer_gateway_sandbox',payment_method:'qris',qr_url:'https://api.sandbox.midtrans.com/v2/qris/test-transaction/qr-code'}}});
+    }
+    if(payment&&path.endsWith('/qris/'+payment.id))return route.fulfill({json:{data:{...payment,status:'settled',mode:'customer_gateway_sandbox',payment_method:'qris',qr_url:null}}});
     if (fail) return route.fulfill({ status: 503, json: { message: 'Fixture unavailable' } });
     const data = path.endsWith('/categories') ? [coffee, pastry]
       : path.endsWith('/products') ? [latte, croissant]
@@ -34,12 +55,14 @@ async function capture(page: Page, path: string) {
   await page.screenshot({ path, fullPage: true, animations: 'disabled' });
 }
 
-test('four screens, addon choices, favorites, persisted cart and simulated checkout', async ({ page }, info) => {
+test('QR table menu, addon choices, favorites, persisted cart and sandbox checkout', async ({ page }, info) => {
   await menuFixture(page);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Mulai' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Mulai/ })).toBeVisible();
   await capture(page, info.outputPath('01-onboarding.png'));
-  await page.getByRole('button', { name: 'Mulai' }).click();
+  await page.getByRole('button', { name: /Mulai/ }).click();
+  await expect(page).toHaveURL(/\/pos/);
+  await page.goto('/demo/table/01');
   await expect(page.getByRole('button', { name: 'Detail Es kopi susu' })).toBeVisible();
   await capture(page, info.outputPath('02-menu.png'));
   await page.getByRole('button', { name: 'Coffee', exact: true }).click();
@@ -62,9 +85,13 @@ test('four screens, addon choices, favorites, persisted cart and simulated check
   await page.getByRole('button', { name: 'Tambah Es kopi susu' }).click();
   await expect(page.locator('.qty')).toHaveText('2');
   await capture(page, info.outputPath('04-cart.png'));
-  await page.getByRole('button', { name: 'Checkout simulasi' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Tidak ada pesanan nyata');
-  await page.getByRole('button', { name: 'Kembali ke menu', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Lanjut checkout' }).click();
+  await page.getByRole('button', { name: /Bayar QRIS/ }).click();
+  await expect(page.getByAltText('QRIS Midtrans Sandbox')).toBeVisible();
+  await capture(page, info.outputPath('05-qris.png'));
+  await page.getByRole('button', { name: /Cek status pembayaran/ }).click();
+  await expect(page.getByText('Pembayaran sandbox terverifikasi.')).toBeVisible();
+  await page.getByRole('button', { name: 'Selesai', exact:true }).click();
   await expect(page.getByRole('button', { name: 'Detail Es kopi susu' })).toBeVisible();
 });
 
@@ -72,7 +99,7 @@ test('320px viewport, reduced motion and API error state', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await menuFixture(page, true);
-  await page.goto('/menu');
+  await page.goto('/table/'+TABLE);
   await expect(page.getByText('Menu tidak dapat dimuat. Coba lagi.')).toBeVisible();
   await noOverflow(page);
   expect(await page.locator('.screen').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
@@ -86,7 +113,7 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,90
     await page.goto('/welcome');
     await expect(page.getByRole('heading',{name:/Good coffee/})).toBeVisible();
     await noOverflow(page);
-    await page.getByRole('button',{name:/Mulai/}).click();
+    await page.goto('/demo/table/01');
     await expect(page.getByRole('button',{name:'Detail Es kopi susu'})).toBeVisible();
     await noOverflow(page);
     await page.getByRole('button',{name:'Pilih opsi Es kopi susu'}).click();
@@ -97,6 +124,11 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,90
     await page.getByRole('navigation',{name:'Navigasi utama'}).getByRole('button',{name:/Keranjang/}).click();
     await expect(page.getByRole('heading',{name:'Es kopi susu'})).toBeVisible();
     await noOverflow(page);
-    await expect(page.getByRole('button',{name:'Checkout simulasi'})).toBeEnabled();
+    await page.getByRole('button',{name:'Lanjut checkout'}).click();
+    await expect(page.getByRole('button',{name:/Bayar QRIS/})).toBeEnabled();
+    await noOverflow(page);
+    await page.getByRole('button',{name:/Bayar QRIS/}).click();
+    await expect(page.getByAltText('QRIS Midtrans Sandbox')).toBeVisible();
+    await noOverflow(page);
   });
 }
