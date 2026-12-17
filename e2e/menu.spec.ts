@@ -133,3 +133,40 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,90
     await noOverflow(page);
   });
 }
+
+
+test('menu waits for best sellers and keeps the catalog on menu/cart navigation', async ({page}) => {
+  await menuFixture(page);
+  let bestSellerRequests=0;
+  let releaseBestSellers!:()=>void;
+  const ready=new Promise<void>(resolve=>{releaseBestSellers=resolve;});
+  await page.route('**/v1/menu/best-sellers',async route=>{
+    bestSellerRequests++;
+    await ready;
+    await route.fulfill({json:{data:[latte]}});
+  });
+  await page.goto('/table/'+TABLE);
+  try {
+    await expect.poll(()=>bestSellerRequests).toBeGreaterThan(0);
+    // A fast ordinary catalog response must not render the menu before curation arrives.
+    await expect(page.getByRole('button',{name:'Detail Butter croissant'})).toHaveCount(0);
+  } finally {releaseBestSellers();}
+  await expect(page.getByRole('heading',{name:'Best Seller'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Detail Butter croissant'})).toBeVisible();
+  const initial=bestSellerRequests;
+  const requests:string[]=[];
+  page.on('request',request=>{
+    const path=new URL(request.url()).pathname;
+    if(/\/v1\/menu\/(best-sellers|products|categories)$/.test(path))requests.push(path);
+  });
+  const nav=page.getByRole('navigation',{name:'Navigasi utama'});
+  for(let i=0;i<2;i++){
+    await nav.getByRole('button',{name:/Keranjang/}).click();
+    await expect(page.getByRole('heading',{name:'Keranjangmu'})).toBeVisible();
+    await nav.getByRole('button',{name:'Menu',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Best Seller'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Detail Butter croissant'})).toBeVisible();
+  }
+  expect(bestSellerRequests).toBe(initial);
+  expect(requests).toEqual([]);
+});
