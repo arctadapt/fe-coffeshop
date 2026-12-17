@@ -14,16 +14,16 @@ const menuBase=import.meta.env.VITE_MENU_PROXY==='1'&&!sandbox?'/v1/menu':base+'
 export default function BestSellerManager({token,back}:{token?:string;back?:()=>void}){
  const [products,setProducts]=useState<Product[]>([]),[selected,setSelected]=useState<string[]>([]);
  const [page,setPage]=useState(1),[more,setMore]=useState(false),[search,setSearch]=useState('');
- const [secret,setSecret]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;setLoading(true);setError('');
-  Promise.all([api.products(1),api.bestSellers()]).then(([catalog,picks])=>{if(live){setProducts([...new Map([...picks,...catalog].map(p=>[p.id,p])).values()]);setSelected(picks.map(p=>p.id));setPage(1);setMore(catalog.length===50);}}).catch(e=>{if(live)setError(e instanceof Error?e.message:'Gagal memuat menu');}).finally(()=>{if(live)setLoading(false);});
+ const [secret,setSecret]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0),[ready,setReady]=useState(false);
+ useEffect(()=>{let live=true;setLoading(true);setReady(false);setError('');
+  Promise.all([api.products(1),api.bestSellers()]).then(([catalog,picks])=>{if(live){setProducts([...new Map([...picks,...catalog].map(p=>[p.id,p])).values()]);setSelected(picks.map(p=>p.id));setPage(1);setMore(catalog.length===50);setReady(true);}}).catch(e=>{if(live)setError(e instanceof Error?e.message:'Gagal memuat menu');}).finally(()=>{if(live)setLoading(false);});
   return()=>{live=false;};
  },[retry]);
  async function loadMore(){if(busy||!more)return;setBusy(true);setError('');try{const next=await api.products(page+1);setProducts(old=>[...new Map([...old,...next].map(p=>[p.id,p])).values()]);setPage(n=>n+1);setMore(next.length===50);}catch(e){setError(e instanceof Error?e.message:'Gagal memuat produk');}finally{setBusy(false);}}
  function toggle(id:string){setNotice('');setSelected(old=>old.includes(id)?old.filter(x=>x!==id):old.length<8?[...old,id]:old);}
  function move(i:number,delta:number){setSelected(old=>{const j=i+delta;if(j<0||j>=old.length)return old;const next=[...old];[next[i],next[j]]=[next[j],next[i]];return next;});setNotice('');}
  async function save(){
-  if(busy||loading||!merchant||!(token||secret.trim()))return;
+  if(busy||loading||!ready||!merchant||!(token||secret.trim()))return;
   setBusy(true);setError('');setNotice('');
   try{
    const res=await fetch(menuBase+'/best-sellers',{method:'PUT',headers:{'x-merchant-id':merchant,'Content-Type':'application/json',Authorization:'Bearer '+(token||secret.trim())},body:JSON.stringify({product_ids:selected}),cache:'no-store'});
@@ -37,7 +37,7 @@ export default function BestSellerManager({token,back}:{token?:string;back?:()=>
  <label>Cari produk<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nama menu"/></label>
  <div className="bestseller-catalog">{visible.map(p=><button type="button" className={'bestseller-product'+(selected.includes(p.id)?' selected':'')} key={p.id} disabled={busy||(!selected.includes(p.id)&&selected.length>=8)} aria-pressed={selected.includes(p.id)} onClick={()=>toggle(p.id)}><ProductImage src={p.image_path} alt={p.name}/><div><strong>{p.name}</strong><Price value={p.price} animate={false}/></div><span className="bestseller-check">{selected.includes(p.id)?<Check size={16}/>:<Star size={16}/>}</span></button>)}</div>
  {more&&<button className="secondary" disabled={busy} onClick={()=>void loadMore()}>Muat produk lain</button>}
- <div className="bestseller-save">{!token&&<label><span><LockKeyhole size={16}/> Kode pengelola sandbox</span><input type="password" autoComplete="off" value={secret} onChange={e=>setSecret(e.target.value)} placeholder="Kode pengelola dari Vercel"/><small className="muted">Kode hanya dikirim saat menyimpan. Tidak disimpan pada browser.</small></label>}<button className="primary" disabled={busy||loading||!(token||secret.trim())} onClick={()=>void save()}>{busy?'Memproses…':'Simpan Best Seller'}</button></div></>}
+ <div className="bestseller-save">{!token&&<label><span><LockKeyhole size={16}/> Kode pengelola sandbox</span><input type="password" autoComplete="off" value={secret} onChange={e=>setSecret(e.target.value)} placeholder="Kode pengelola dari Vercel"/><small className="muted">Kode hanya dikirim saat menyimpan. Tidak disimpan pada browser.</small></label>}<button className="primary" disabled={busy||loading||!ready||!(token||secret.trim())} onClick={()=>void save()}>{busy?'Memproses…':'Simpan Best Seller'}</button></div></>}
  {error&&<><p role="alert" className="error">{error}</p>{!products.length&&<button className="secondary" onClick={()=>setRetry(n=>n+1)}>Coba lagi</button>}</>}{notice&&<p role="status" className="bestseller-notice">{notice}</p>}
  </section>;
 }
