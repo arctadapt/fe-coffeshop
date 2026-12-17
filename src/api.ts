@@ -48,6 +48,7 @@ export const api = {
         const row = record(await request('/tables/' + encodeURIComponent(token), signal));
         return { label: str(row.label), orderingEnabled: row.ordering_enabled === true };
     },
+    async bestSellers(signal?: AbortSignal) { return list(await request('/best-sellers', signal), product); },
     async categories(signal?: AbortSignal) { return list(await request('/categories', signal), category); },
     async products(page = 1, signal?: AbortSignal) { return list(await request(`/products?page=${page}&limit=50`, signal), product); },
     async detail(id: string, signal?: AbortSignal) { return product(await request(`/products/${encodeURIComponent(id)}`, signal)); },
