@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { Coffee } from 'lucide-react';
 import { api, type VerifiedTable } from '../api';
 import { useResource } from '../hooks';
 import { State } from '../components/State';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function InvalidTable({message,retry}:{message:string;retry?:()=>void}) {
-  return <main className="app-shell table-entry"><Coffee/><h1>Pesan dari meja</h1><State message={message} retry={retry}/><Link to="/welcome">Buka menu biasa</Link></main>;
+  return <main className="app-shell table-entry"><Coffee/><h1>Pesan dari meja</h1><State message={message} retry={retry}/><p className="muted">Menu hanya dapat dibuka melalui QR meja yang valid.</p></main>;
 }
 export function TableLink() {
   const {token=''} = useParams();
