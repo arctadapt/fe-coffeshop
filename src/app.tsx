@@ -5,6 +5,7 @@ import { TableGate, TableLink } from './screens/TableGate';
 import { cartReducer } from './cart';
 import { loadCart, write } from './storage';
 import { useResource } from './hooks';
+import {demoScope} from './demo-menu-session';
 import { transition } from './motion/view-transition';
 import type { Addon, Product } from './types';
 import { TabBar } from './components/TabBar';
@@ -20,17 +21,18 @@ import DemoTableMenu from './pos/DemoTableMenu';
 function DetailRoute(props:Omit<Parameters<typeof Detail>[0],'id'|'initial'>&{products:Product[]}) { const {id=''}=useParams();const location=useLocation();const initial=props.products.find(p=>p.id===id)||(location.state as {product?:Product}|null)?.product;return <Detail key={id} id={id} initial={initial?.id===id?initial:undefined} add={props.add} back={props.back}/>; }
 function Workspace({token,table}:{token:string;table:VerifiedTable}){
   const location=useLocation(), navigate=useNavigate();const path=location.pathname;
-  const tableSearch='?table='+encodeURIComponent(token);
+  const scope=demoScope(location.search);
+  const tableSearch='?table='+encodeURIComponent(token)+(scope?'&demo='+scope:'');
   const cartKey='cart:table:'+token;
   const [cart,dispatch]=useReducer(cartReducer,cartKey,loadCart);
   // Load the full menu together once per verified table session.
   // Route changes must not clear the featured products or refetch the catalog.
   const catalog=useResource(async signal=>{
     const [products,categories,bestSellers]=await Promise.all([
-      api.products(1,signal),api.categories(signal),api.bestSellers(signal)
+      api.products(1,signal),api.categories(signal),api.bestSellers(signal,scope)
     ]);
     return {products,categories,bestSellers};
-  },'menu:'+token);
+  },'menu:'+token+':'+scope);
   const [extra,setExtra]=useState<Product[]>([]),[page,setPage]=useState(1),[hasMore,setHasMore]=useState(false),[moreBusy,setMoreBusy]=useState(false),[moreError,setMoreError]=useState('');
   useEffect(()=>{setExtra([]);setPage(1);setHasMore((catalog.data?.products.length||0)===50);setMoreError('');},[catalog.data]);
   useEffect(()=>{write(cartKey,cart);},[cart,cartKey]);
