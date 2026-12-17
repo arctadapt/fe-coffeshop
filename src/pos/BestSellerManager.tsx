@@ -1,15 +1,13 @@
 import {useEffect,useState} from 'react';
 import {Check,ChevronDown,ChevronUp,Star,LockKeyhole} from 'lucide-react';
 import {api,merchant} from '../api';
-import {readMenuConfig} from '../config';
+import { customerMenuBase } from '../config';
 import {Price} from '../components/Price';
 import {ProductImage} from '../components/ProductImage';
 import type {Product} from '../types';
 import './best-seller-manager.css';
 
-const {base}=readMenuConfig(import.meta.env);
-const sandbox=import.meta.env.VITE_CUSTOMER_SANDBOX_DIRECT_API==='1';
-const menuBase=import.meta.env.VITE_MENU_PROXY==='1'&&!sandbox?'/v1/menu':base+'/menu';
+const menuBase=customerMenuBase(import.meta.env);
 
 export default function BestSellerManager({token,back}:{token?:string;back?:()=>void}){
  const [products,setProducts]=useState<Product[]>([]),[selected,setSelected]=useState<string[]>([]);
