@@ -192,3 +192,32 @@ test('scoped demo QR keeps the curated menu when switching pages',async({page})=
  expect(scopes.length).toBeGreaterThan(0);
  expect(scopes.every(s=>s===scope)).toBe(true);
 });
+
+test('demo POS saves best sellers without a manually entered code and creates a scoped QR', async ({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await menuFixture(page);
+ let savedScope='';
+ await page.route('**/v1/menu/demo/best-sellers/*',async route=>{
+  expect(route.request().method()).toBe('PUT');
+  const authorization=route.request().headers().authorization||'';
+  expect(authorization).toMatch(/^Bearer [a-f0-9]{64}$/);
+  savedScope=new URL(route.request().url()).pathname.split('/').pop()||'';
+  expect(savedScope).toMatch(/^[a-f0-9]{32}$/);
+  expect(route.request().postDataJSON().product_ids).toContain(croissant.id);
+  await route.fulfill({json:{data:{product_ids:[latte.id,croissant.id]}}});
+ });
+ await page.goto('/pos/demo');
+ await page.getByRole('button',{name:'Buka shift demo'}).click();
+ const nav=page.getByRole('navigation',{name:'Navigasi kasir'});
+ await nav.getByRole('button',{name:'Kelola Best Seller'}).click();
+ const editor=page.locator('.bestseller-manager');
+ await expect(editor.getByRole('button',{name:/Butter croissant/})).toBeVisible();
+ await expect(editor.locator('input[type=password]')).toHaveCount(0);
+ await editor.getByRole('button',{name:/Butter croissant/}).click();
+ await editor.getByRole('button',{name:'Simpan Best Seller'}).click();
+ await expect(editor.getByRole('status')).toContainText('Best Seller berhasil disimpan');
+ await nav.getByRole('button',{name:'Kelola meja'}).click();
+ await page.getByRole('button',{name:'Lihat QR'}).first().click();
+ const value=await page.getByRole('dialog').getByLabel('Tautan menu').inputValue();
+ expect(new URL(value).searchParams.get('demo')).toBe(savedScope);
+});
