@@ -1,3 +1,4 @@
+import {customerQrUrl} from './customerQrUrl';
 import {useEffect,useState} from 'react';
 import {QrCode} from 'lucide-react';
 import {posApi,type Session,type PosTable} from './api';
@@ -18,7 +19,7 @@ export default function TableQrManager({session,back}:{session:Session;back:()=>
  {busy?<p role="status">Memuat meja…</p>:error?<div><p role="alert" className="error">{error}</p><button className="secondary" onClick={()=>setRetry(n=>n+1)}>Coba lagi</button></div>:<>
   {!tables.length&&<p className="muted">Belum ada meja aktif.</p>}
   <div className="hosted-table-grid">{tables.map(t=><article key={t.id} className={'hosted-table-card'+(t.occupied?' occupied':'')}><strong>{t.label}</strong><small className="muted">{t.occupied?'Digunakan':'Tersedia'}</small>
-   <button type="button" className="secondary" disabled={!correctMerchant||!tokenPattern.test(t.qr_token||'')} onClick={()=>{if(correctMerchant&&t.qr_token&&tokenPattern.test(t.qr_token))setTarget({label:t.label,url:new URL('/table/'+encodeURIComponent(t.qr_token),window.location.origin).href});}}><QrCode size={17}/> Lihat QR</button>
+   <button type="button" className="secondary" disabled={!correctMerchant||!tokenPattern.test(t.qr_token||'')} onClick={()=>{if(correctMerchant&&t.qr_token&&tokenPattern.test(t.qr_token))setTarget({label:t.label,url:customerQrUrl('/table/'+encodeURIComponent(t.qr_token))});}}><QrCode size={17}/> Lihat QR</button>
    {!t.qr_token&&<small className="muted">Token QR belum tersedia dari backend.</small>}
   </article>)}</div><div className="pos-actions"><button className="secondary" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button><span>Halaman {page}</span><button className="secondary" disabled={!more} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></div></>}
  {target&&<TableQrDialog target={target} close={()=>setTarget(null)}/>}
