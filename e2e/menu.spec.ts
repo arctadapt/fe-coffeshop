@@ -238,10 +238,10 @@ for(const width of [390,1440]){
   const region=editor.getByRole('region',{name:'Daftar katalog'});
   const product=(i:number)=>region.getByRole('button',{name:new RegExp('Menu '+String(i).padStart(2,'0'))});
   await expect(product(1)).toBeVisible();
-  const box=await region.boundingBox();
-  expect(box).not.toBeNull();
   for(let i=1;i<=8;i++){
    await product(i).scrollIntoViewIfNeeded();
+   const box=await region.boundingBox();
+   expect(box).not.toBeNull();
    const previous=await region.evaluate(el=>el.scrollTop);
    await product(i).click();
    await expect(product(i)).toHaveAttribute('aria-pressed','true');
