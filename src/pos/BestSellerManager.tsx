@@ -54,7 +54,7 @@ export default function BestSellerManager({token,back}:{token?:string;back?:()=>
      <div className="bestseller-catalog-scroll" role="region" aria-label="Daftar katalog" tabIndex={0}>
       <div className="bestseller-catalog">{visible.map(p=>{
        const active=selected.includes(p.id);
-       return <button type="button" className={'bestseller-product'+(active?' selected':'')} key={p.id} disabled={busy||!ready||(!active&&full)} aria-pressed={active} onClick={()=>toggle(p.id)}>
+       return <button type="button" className={'bestseller-product'+(active?' selected':'')} key={p.id} disabled={busy||!ready||(!active&&full)} aria-pressed={active} onMouseDown={event=>{if(event.button===0){event.preventDefault();event.currentTarget.focus({preventScroll:true});}}} onClick={()=>toggle(p.id)}>
         <ProductImage src={p.image_path} alt="" /><div><strong>{p.name}</strong><Price value={p.price} animate={false}/></div><span className="bestseller-check" aria-hidden="true">{active?<Check size={17}/>:<Plus size={17}/>}</span>
        </button>;
       })}</div>
